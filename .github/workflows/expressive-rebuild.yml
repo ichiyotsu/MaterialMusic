@@ -66,9 +66,14 @@ jobs:
             echo "Pixel 8 Pro hardware profile is unavailable; aborting rather than mislabeling a screenshot."
             exit 1
           fi
+          mkdir -p smoke-evidence
+          df -Pk "$ANDROID_AVD_HOME" | tee smoke-evidence/host-storage.txt
+          host_free_kib=$(df -Pk "$ANDROID_AVD_HOME" | awk 'NR==2 {print $4}')
+          # This is an ephemeral runner, not user storage. Do not start a larger AVD if the host is too small.
+          test "$host_free_kib" -ge 5242880
           test -f "$ANDROID_AVD_HOME/expressive_pixel8pro.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx expressive_pixel8pro
-          nohup "$ANDROID_HOME/emulator/emulator" -avd expressive_pixel8pro -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/expressive-avd.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd expressive_pixel8pro -no-window -no-audio -no-snapshot -wipe-data -partition-size 4096 -no-boot-anim -gpu swiftshader_indirect > /tmp/expressive-avd.log 2>&1 &
           timeout 240 adb wait-for-device
           for i in $(seq 1 90); do
             if test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1; then break; fi
@@ -82,7 +87,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p smoke-evidence
+          adb shell df -k /data | tr -d '\r' | tee smoke-evidence/guest-storage-before-install.txt
+          apk_bytes=$(stat -c %s preview-apk/app-debug.apk)
+          printf 'apk_bytes=%s\n' "$apk_bytes" | tee smoke-evidence/apk-size.txt
+          # Allow at least 1 GiB for APK, extracted native libs, dexopt, and Android storage reserve.
+          guest_free_kib=$(awk '$NF == "/data" {print $4}' smoke-evidence/guest-storage-before-install.txt)
+          test -n "$guest_free_kib"
+          test "$guest_free_kib" -ge 1048576
           adb install -r preview-apk/app-debug.apk
+          adb shell df -k /data | tr -d '\r' | tee smoke-evidence/guest-storage-after-install.txt
           python android/tools/expressive-smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
