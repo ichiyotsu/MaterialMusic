@@ -15,8 +15,8 @@ android {
         minSdk = 36
         targetSdk = 36
         // Independent Android identity for the new Test signing lineage.
-        versionCode = 1
-        versionName = "Test.1"
+        versionCode = 2
+        versionName = "Test.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // 本轮（0124）第 18 项：Google 登录用的 Web OAuth 客户端 ID，
         // 唯一配置点——gradle 属性 MATERIALMUSIC_GOOGLE_WEB_CLIENT_ID 或
