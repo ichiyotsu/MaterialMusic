@@ -4,19 +4,19 @@ plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.com
 // AGP 9 has built-in Kotlin support: the org.jetbrains.kotlin.android plugin must NOT be applied.
 // The stable build uses the dedicated production key. Without it, Gradle emits
 // an unsigned artifact for offline signing, never one signed with the debug key.
-val releaseKeystore: String? = System.getenv("MATERIALMUSIC_KEYSTORE")
+val releaseKeystore: String? = System.getenv("MATERIALMUSIC_TEST_KEYSTORE")
 
 android {
     namespace = "com.tokimusic.app"
     compileSdk = 37 // Compose 1.12 / core-ktx 1.19 dependencies require compiling against API 37+
     defaultConfig {
-        applicationId = "com.ichiyotsu.materialmusic"
+        applicationId = "com.ichiyotsu.materialmusic.test"
         // TokiUI Android target is Android 16+ (minSdk 36), same as TokiStudio.
         minSdk = 36
         targetSdk = 36
         // Independent Android identity for the new Test signing lineage.
         versionCode = 1
-        versionName = "0.1.0-dev"
+        versionName = "Test.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // 本轮（0124）第 18 项：Google 登录用的 Web OAuth 客户端 ID，
         // 唯一配置点——gradle 属性 MATERIALMUSIC_GOOGLE_WEB_CLIENT_ID 或
@@ -30,9 +30,9 @@ android {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
-                storePassword = System.getenv("MATERIALMUSIC_STORE_PASSWORD")
-                keyAlias = System.getenv("MATERIALMUSIC_KEY_ALIAS") ?: "materialmusic"
-                keyPassword = System.getenv("MATERIALMUSIC_KEY_PASSWORD")
+                storePassword = System.getenv("MATERIALMUSIC_TEST_STORE_PASSWORD")
+                keyAlias = System.getenv("MATERIALMUSIC_TEST_KEY_ALIAS") ?: "materialmusic-test"
+                keyPassword = System.getenv("MATERIALMUSIC_TEST_STORE_PASSWORD")
             }
         }
     }

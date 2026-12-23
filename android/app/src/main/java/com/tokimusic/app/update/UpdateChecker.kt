@@ -186,7 +186,7 @@ object UpdateChecker {
         packageName: String = "com.tokimusic.app",
         apiUrl: String? = null,
     ): UpdateCheckResult = withContext(Dispatchers.IO) {
-        if (packageName == "com.ichiyotsu.materialmusic") return@withContext UpdateCheckResult.UpToDate
+        if (packageName == "com.ichiyotsu.materialmusic" || packageName == "com.ichiyotsu.materialmusic.test") return@withContext UpdateCheckResult.UpToDate
         val channel = updateChannelForPackage(packageName)
         try {
             val req = Request.Builder()

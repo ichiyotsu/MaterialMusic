@@ -3,7 +3,7 @@
      values-zh-rTW / values-en / values-ja 为其余三语。
      新增文案必须四份同步补齐，缺译会回退到本文件（简体中文）。 -->
 <resources>
-    <string name="app_name">MaterialMusic</string>
+    <string name="app_name">MaterialMusicTest</string>
     <string name="nav_home">Home</string>
     <string name="nav_library">Library</string>
     <string name="nav_search">搜索</string>
