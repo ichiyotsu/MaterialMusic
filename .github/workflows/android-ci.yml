@@ -35,3 +35,39 @@ jobs:
           grep -F "package: name='com.ichiyotsu.materialmusic.test' versionCode='1' versionName='Test.1'" "$RUNNER_TEMP/materialmusic-badging.txt"
           grep -F "application-label:'MaterialMusicTest'" "$RUNNER_TEMP/materialmusic-badging.txt"
           sha256sum "$apk"
+      - name: Sign and verify MaterialMusicTest.1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Test' && github.repository == 'ichiyotsu/MaterialMusic'
+        working-directory: android
+        shell: bash
+        env:
+          TEST_KEYSTORE_B64: ${{ secrets.MATERIALMUSIC_TEST_KEYSTORE_B64 }}
+          TEST_STORE_PASSWORD: ${{ secrets.MATERIALMUSIC_TEST_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$TEST_KEYSTORE_B64"
+          test -n "$TEST_STORE_PASSWORD"
+          keyfile="$RUNNER_TEMP/materialmusic-test-signer.p12"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$TEST_KEYSTORE_B64" | base64 --decode > "$keyfile"
+          printf '%s  %s\n' '54b67c628f41a21401dcb81143639d4e75b37ff57b47266f1e113bdcfa58219c' "$keyfile" | sha256sum -c -
+          unset TEST_KEYSTORE_B64
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+          out="$RUNNER_TEMP/MaterialMusicTest.1.apk"
+          "$tools/zipalign" -c -P 16 4 "$unsigned"
+          "$tools/apksigner" sign --ks "$keyfile" --ks-type PKCS12 --ks-key-alias materialmusic-test --ks-pass env:TEST_STORE_PASSWORD --key-pass env:TEST_STORE_PASSWORD --out "$out" "$unsigned"
+          "$tools/apksigner" verify --verbose --print-certs "$out" | tee "$RUNNER_TEMP/materialmusic-cert.txt"
+          grep -Fi 'Signer #1 certificate SHA-256 digest: f48bac439ab0f5d2e666dd3a0894a805b995428b56a3ae540d93f9046b5e9782' "$RUNNER_TEMP/materialmusic-cert.txt"
+          "$tools/aapt2" dump badging "$out" > "$RUNNER_TEMP/materialmusic-signed-badging.txt"
+          grep -F "package: name='com.ichiyotsu.materialmusic.test' versionCode='1' versionName='Test.1'" "$RUNNER_TEMP/materialmusic-signed-badging.txt"
+          grep -F "application-label:'MaterialMusicTest'" "$RUNNER_TEMP/materialmusic-signed-badging.txt"
+          sha256sum "$out"
+      - name: Preserve verified signed Test APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Test' && github.repository == 'ichiyotsu/MaterialMusic'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MaterialMusicTest.1
+          path: ${{ runner.temp }}/MaterialMusicTest.1.apk
+          if-no-files-found: error
+          retention-days: 7
