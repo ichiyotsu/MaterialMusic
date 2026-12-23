@@ -1,0 +1,5 @@
+<resources>
+    <string name="player_lyric_word_highlight">Word-by-word lyrics</string>
+    <string name="song_badge_native_timing">Native word-by-word lyrics</string>
+    <string name="song_badge_downloaded">Downloaded</string>
+</resources>

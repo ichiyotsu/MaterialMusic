@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_source_enabled">已啟用</string>
+    <string name="settings_source_disabled">未啟用</string>
+    <string name="settings_source_login_expired">登入已過期</string>
+    <string name="settings_source_no_import">尚未匯入指令碼</string>
+</resources>

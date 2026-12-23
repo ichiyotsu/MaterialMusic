@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_invite_friend">Invite a friend</string>
+    <string name="lt_invite_friend_hint">Choose a friend in the Android share sheet to send an invitation.</string>
+    <string name="lt_invite_link_label">Invitation link</string>
+    <string name="lt_share_unavailable">Unable to open the share sheet. You can copy the invite link instead.</string>
+</resources>

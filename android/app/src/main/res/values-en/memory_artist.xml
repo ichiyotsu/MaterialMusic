@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_artist_unavailable">No online artist information is available for this track.</string>
+    <string name="detail_inline_add_playlist">Add to playlist</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="design_theme_group">Theme</string>
+    <string name="design_accent">Accent color</string>
+    <string name="design_wallpaper_color">Dynamic color</string>
+    <string name="design_wallpaper_color_hint">Follow your system wallpaper colors. Turn this off to use your own accent.</string>
+    <string name="design_effects_group">Visual effects</string>
+    <string name="design_shared_transition">Seamless transitions</string>
+    <string name="design_shared_transition_hint">On phones, recommended playlist cards in Explore expand into their detail pages. Disabled when reduced motion is on.</string>
+    <string name="design_accent_hex">HEX (#RRGGBB)</string>
+    <string name="design_accent_default">Restore default accent</string>
+</resources>

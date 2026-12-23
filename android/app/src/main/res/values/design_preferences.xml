@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="design_theme_group">主题</string>
+    <string name="design_accent">主色调</string>
+    <string name="design_wallpaper_color">动态取色</string>
+    <string name="design_wallpaper_color_hint">开启后跟随系统壁纸配色，关闭后恢复手动选色。</string>
+    <string name="design_effects_group">界面效果</string>
+    <string name="design_shared_transition">一镜到底动画</string>
+    <string name="design_shared_transition_hint">在手机版「发现」点开推荐歌单时，卡片会展开为详情页。开启「减少动效」时不播放。</string>
+    <string name="design_accent_hex">HEX（#RRGGBB）</string>
+    <string name="design_accent_default">恢复默认主色</string>
+</resources>

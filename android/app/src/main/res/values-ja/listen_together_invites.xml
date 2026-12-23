@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_invite_friend">友だちを招待</string>
+    <string name="lt_invite_friend_hint">共有メニューから友だちを選んで招待を送ります。</string>
+    <string name="lt_invite_link_label">招待リンク</string>
+    <string name="lt_share_unavailable">共有メニューを開けません。招待リンクをコピーできます。</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sheet_download_song">下載歌曲</string>
+    <string name="lx_supported_providers_note">僅支援網易雲和 QQ 音樂</string>
+    <string name="player_listen_together_testing">正在測試中...</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_source_enabled">Enabled</string>
+    <string name="settings_source_disabled">Disabled</string>
+    <string name="settings_source_login_expired">Sign-in expired</string>
+    <string name="settings_source_no_import">No script imported</string>
+</resources>

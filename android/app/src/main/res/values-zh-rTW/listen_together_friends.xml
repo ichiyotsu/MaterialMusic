@@ -1,0 +1,11 @@
+<resources>
+    <string name="lt_friend_source_disabled">請先啟用網易雲音樂來源</string>
+    <string name="lt_friend_picker_title">邀請網易雲好友</string>
+    <string name="lt_friend_picker_hint">點選好友頭像或名字，透過網易雲私訊傳送房間連結。</string>
+    <string name="lt_friend_load_failed">無法讀取好友</string>
+    <string name="lt_friend_retry">重試</string>
+    <string name="lt_friend_empty">暫無可邀請的好友</string>
+    <string name="lt_friend_sent">已傳送</string>
+    <string name="lt_friend_send_failed">傳送失敗 · 點選重試</string>
+    <string name="lt_friend_more">顯示更多好友</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="design_theme_group">主題</string>
+    <string name="design_accent">主色調</string>
+    <string name="design_wallpaper_color">動態取色</string>
+    <string name="design_wallpaper_color_hint">開啟後跟隨系統桌布配色，關閉後恢復手動選色。</string>
+    <string name="design_effects_group">介面效果</string>
+    <string name="design_shared_transition">一鏡到底動畫</string>
+    <string name="design_shared_transition_hint">在手機版「探索」點開推薦歌單時，卡片會展開為詳細資料頁。開啟「減少動態效果」時不播放。</string>
+    <string name="design_accent_hex">HEX（#RRGGBB）</string>
+    <string name="design_accent_default">恢復預設主色</string>
+</resources>

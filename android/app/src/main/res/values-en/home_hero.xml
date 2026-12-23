@@ -1,0 +1,11 @@
+<resources>
+    <string name="home_hero_continue">Continue listening</string>
+    <string name="home_hero_open_player">Open player</string>
+    <string name="home_hero_connect_source">Sign in to NetEase for daily picks</string>
+    <string name="home_hero_start">Start listening</string>
+    <string name="home_hero_search">Find something to play</string>
+    <string name="home_hero_search_hint">Search for songs, artists or playlists</string>
+    <string name="home_hero_device">Offline playback</string>
+    <string name="home_hero_grant_hint">Allow TokiMusic to read audio on this device</string>
+    <string name="home_hero_library_hint">Open your library to play local songs</string>
+</resources>

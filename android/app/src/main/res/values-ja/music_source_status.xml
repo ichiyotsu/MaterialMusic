@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_source_enabled">有効</string>
+    <string name="settings_source_disabled">無効</string>
+    <string name="settings_source_login_expired">ログインの有効期限切れ</string>
+    <string name="settings_source_no_import">スクリプト未インポート</string>
+</resources>

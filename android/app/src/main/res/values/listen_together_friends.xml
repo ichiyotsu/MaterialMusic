@@ -1,0 +1,11 @@
+<resources>
+    <string name="lt_friend_source_disabled">请先启用网易云音乐源</string>
+    <string name="lt_friend_picker_title">邀请网易云好友</string>
+    <string name="lt_friend_picker_hint">点好友头像或名字，通过网易云私信发送房间链接。</string>
+    <string name="lt_friend_load_failed">未能读取好友</string>
+    <string name="lt_friend_retry">重试</string>
+    <string name="lt_friend_empty">暂无可邀请的好友</string>
+    <string name="lt_friend_sent">已发送</string>
+    <string name="lt_friend_send_failed">发送失败 · 点按重试</string>
+    <string name="lt_friend_more">显示更多好友</string>
+</resources>

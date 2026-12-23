@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sheet_download_song">Download song</string>
+    <string name="lx_supported_providers_note">NetEase and QQ Music only</string>
+    <string name="player_listen_together_testing">Currently in testing…</string>
+</resources>

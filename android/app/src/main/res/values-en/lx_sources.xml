@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lx_title">LX custom source</string>
+    <string name="lx_import">Import .js</string>
+    <string name="lx_replace">Replace .js</string>
+    <string name="lx_delete">Remove</string>
+    <string name="lx_checking">Working…</string>
+    <string name="lx_bad_file">Select a UTF-8 .js file no larger than 128 KB.</string>
+    <string name="lx_trust_title">Trust this source?</string>
+    <string name="lx_trust_body">This file contains third-party code. When preparing a playback queue, it can send the song title, artist, album and song ID to external servers, but cannot read your account or device files. Install only scripts you trust.</string>
+    <string name="lx_trust_confirm">Install and enable</string>
+    <string name="lx_installed">Enabled. TokiMusic uses its original source if the script cannot resolve a track.</string>
+    <string name="lx_unsupported_device">Your Android System WebView cannot run scripts safely. Update it and try again.</string>
+    <string name="lx_unsupported_script">Cannot verify this script. Only direct HTTPS playback for NetEase and QQMusic is supported, not the full LX API.</string>
+    <string name="lx_save_failed">Could not save. Try again.</string>
+    <string name="lx_delete_title">Remove the custom source?</string>
+    <string name="lx_delete_body">This removes the app copy, not the original .js file.</string>
+</resources>

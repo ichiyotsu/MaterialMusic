@@ -1,0 +1,11 @@
+<resources>
+    <string name="home_hero_continue">繼續播放</string>
+    <string name="home_hero_open_player">開啟播放器</string>
+    <string name="home_hero_connect_source">登入網易雲，查看每日推薦</string>
+    <string name="home_hero_start">隨心聽</string>
+    <string name="home_hero_search">找一首想聽的歌</string>
+    <string name="home_hero_search_hint">搜尋歌曲、藝人或播放清單</string>
+    <string name="home_hero_device">離線播放</string>
+    <string name="home_hero_grant_hint">允許 TokiMusic 讀取裝置音訊</string>
+    <string name="home_hero_library_hint">開啟音樂庫，播放已加入的本機歌曲</string>
+</resources>

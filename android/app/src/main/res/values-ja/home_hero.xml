@@ -1,0 +1,11 @@
+<resources>
+    <string name="home_hero_continue">続きを聴く</string>
+    <string name="home_hero_open_player">プレーヤーを開く</string>
+    <string name="home_hero_connect_source">NetEase にログインして毎日のおすすめを表示</string>
+    <string name="home_hero_start">聴きはじめる</string>
+    <string name="home_hero_search">聴きたい曲を探す</string>
+    <string name="home_hero_search_hint">曲、アーティスト、プレイリストを検索</string>
+    <string name="home_hero_device">オフライン再生</string>
+    <string name="home_hero_grant_hint">TokiMusic に端末内の音声の読み取りを許可</string>
+    <string name="home_hero_library_hint">ライブラリを開いて端末内の曲を再生</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_source_enabled">已启用</string>
+    <string name="settings_source_disabled">未启用</string>
+    <string name="settings_source_login_expired">登录已过期</string>
+    <string name="settings_source_no_import">尚未导入脚本</string>
+</resources>

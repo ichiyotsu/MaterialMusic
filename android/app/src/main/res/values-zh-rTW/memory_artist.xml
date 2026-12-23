@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_artist_unavailable">這首歌沒有可用的線上歌手資訊</string>
+    <string name="detail_inline_add_playlist">新增至歌單</string>
+</resources>

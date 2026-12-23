@@ -1,0 +1,5 @@
+<resources>
+    <string name="player_lyric_word_highlight">歌詞の逐語表示</string>
+    <string name="song_badge_native_timing">逐語タイミング付きの歌詞</string>
+    <string name="song_badge_downloaded">ダウンロード済み</string>
+</resources>

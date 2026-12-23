@@ -1,0 +1,5 @@
+<resources>
+    <string name="player_lyric_word_highlight">逐字歌词</string>
+    <string name="song_badge_native_timing">原生逐字歌词</string>
+    <string name="song_badge_downloaded">已下载</string>
+</resources>

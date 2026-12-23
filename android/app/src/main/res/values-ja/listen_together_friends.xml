@@ -1,0 +1,11 @@
+<resources>
+    <string name="lt_friend_source_disabled">网易云音楽ソースを有効にしてください</string>
+    <string name="lt_friend_picker_title">网易云の友だちを招待</string>
+    <string name="lt_friend_picker_hint">友だちをタップすると、网易云のメッセージでルームのリンクを送信します。</string>
+    <string name="lt_friend_load_failed">友だちを読み込めませんでした</string>
+    <string name="lt_friend_retry">再試行</string>
+    <string name="lt_friend_empty">招待できる友だちがいません</string>
+    <string name="lt_friend_sent">送信済み</string>
+    <string name="lt_friend_send_failed">送信失敗 · タップして再試行</string>
+    <string name="lt_friend_more">さらに表示</string>
+</resources>

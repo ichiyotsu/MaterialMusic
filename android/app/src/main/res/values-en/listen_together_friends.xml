@@ -1,0 +1,11 @@
+<resources>
+    <string name="lt_friend_source_disabled">Enable the NetEase Music source first</string>
+    <string name="lt_friend_picker_title">Invite NetEase friends</string>
+    <string name="lt_friend_picker_hint">Tap a friend to send the room link in a NetEase direct message.</string>
+    <string name="lt_friend_load_failed">Could not load friends</string>
+    <string name="lt_friend_retry">Retry</string>
+    <string name="lt_friend_empty">No friends available to invite</string>
+    <string name="lt_friend_sent">Sent</string>
+    <string name="lt_friend_send_failed">Failed · tap to retry</string>
+    <string name="lt_friend_more">Show more friends</string>
+</resources>

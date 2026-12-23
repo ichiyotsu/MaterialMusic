@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_invite_friend">邀请好友</string>
+    <string name="lt_invite_friend_hint">从系统分享面板选择好友，发送一起听邀请。</string>
+    <string name="lt_invite_link_label">邀请链接</string>
+    <string name="lt_share_unavailable">无法打开分享面板，可以复制邀请链接。</string>
+</resources>
