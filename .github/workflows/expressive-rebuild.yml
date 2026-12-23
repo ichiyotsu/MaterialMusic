@@ -45,6 +45,8 @@ jobs:
           name: expressive-debug-preview
           path: preview-apk
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0"
       - name: Verify KVM and install official Android 17 image
         shell: bash
         run: |
