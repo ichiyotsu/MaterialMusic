@@ -625,7 +625,7 @@ fun SmallRoundPlayButton(onClick: () -> Unit) {
 fun TokiPillGroup(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, label ->
-            androidx.compose.material3.SegmentedButton(
+            SegmentedButton(
                 selected = index == selectedIndex,
                 onClick = { onSelect(index) },
                 shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, options.size),

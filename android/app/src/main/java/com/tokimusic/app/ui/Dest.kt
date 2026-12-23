@@ -1,6 +1,6 @@
 package com.tokimusic.app.ui
 
-import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -60,7 +60,7 @@ fun Modifier.pressRebound(interaction: MutableInteractionSource, pressedScale: F
 private fun Modifier.pressGlass(
     interaction: MutableInteractionSource,
     pressedScale: Float,
-    releaseSpec: () -> SpringSpec<Float>,
+    releaseSpec: () -> FiniteAnimationSpec<Float>,
 ): Modifier {
     val pressed by interaction.collectIsPressedAsState()
     val expandScale = 1f + (1f - pressedScale) * 0.75f
@@ -109,8 +109,8 @@ private fun Modifier.pressContent(
     pressedScale: Float,
     minHoldMs: Long,
     dimAlpha: Float,
-    inSpec: () -> SpringSpec<Float>,
-    outSpec: () -> SpringSpec<Float>,
+    inSpec: () -> FiniteAnimationSpec<Float>,
+    outSpec: () -> FiniteAnimationSpec<Float>,
 ): Modifier {
     val pressed by interaction.collectIsPressedAsState()
     var held by remember { mutableStateOf(false) }
