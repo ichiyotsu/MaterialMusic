@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.tokimusic.app.ui.TokiMusicApp
+import com.tokimusic.app.ui.expressive.ExpressiveMusicApp
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 class MainActivity : ComponentActivity() {
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val openPlayerInitially = intent?.getBooleanExtra(EXTRA_OPEN_PLAYER, false) == true
-        setContent { TokiMusicApp(openPlayerInitially = openPlayerInitially, openPlayerRequests = openPlayerRequests) }
+        setContent { ExpressiveMusicApp(openPlayerInitially = openPlayerInitially, openPlayerRequests = openPlayerRequests) }
     }
 
     override fun onNewIntent(intent: Intent) {
