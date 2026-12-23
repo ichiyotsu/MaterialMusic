@@ -81,7 +81,7 @@
     <string name="settings_about">About MaterialMusic</string>
     <string name="settings_playback_page">Playback</string>
     <string name="settings_about_page">About</string>
-    <string name="settings_about_version">Version %1$s · Codesign Beta</string>
+    <string name="settings_about_version">Version %1$s</string>
     <string name="settings_no_crash_log">No crash logs</string>
     <string name="settings_export_crash_log">Export crash logs</string>
     <string name="settings_crash_count">%1$d crash records saved</string>

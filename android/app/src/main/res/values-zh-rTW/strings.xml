@@ -73,7 +73,7 @@
     <string name="settings_about">關於 MaterialMusic</string>
     <string name="settings_playback_page">播放</string>
     <string name="settings_about_page">關於</string>
-    <string name="settings_about_version">版本 %1$s · Codesign Beta</string>
+    <string name="settings_about_version">版本 %1$s</string>
     <string name="settings_no_crash_log">暫無崩潰日誌</string>
     <string name="settings_export_crash_log">匯出崩潰日誌</string>
     <string name="settings_crash_count">已有 %1$d 份崩潰記錄</string>

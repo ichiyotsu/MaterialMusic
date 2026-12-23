@@ -1023,11 +1023,36 @@ private fun androidx.compose.foundation.lazy.LazyListScope.generalSection(
     }
 }
 
+/** The Codesign material mark is exclusive to this Material 3 Expressive app. */
+@Composable
+private fun CodesignMaterialMark() {
+    Surface(
+        color = Color.Black,
+        contentColor = Color.White,
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(
+            text = androidx.compose.ui.text.buildAnnotatedString {
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White, fontWeight = FontWeight.Bold))
+                append("Codesign")
+                pop()
+                append(" ")
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFC9F3FA), fontWeight = FontWeight.Light))
+                append("material")
+                pop()
+            },
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.titleLarge,
+        )
+    }
+}
+
 private fun LazyListScope.aboutSection(vm: AppViewModel) {
     item(key = "about-info") {
         AboutInfoCard {
-            TokiText("TokiMusic", style = MaterialTheme.typography.headlineMedium)
-            TokiText(stringResource(R.string.settings_about_version, vm.versionName))
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.settings_about_version, vm.versionName))
+            CodesignMaterialMark()
             TokiText(
                 "versionCode ${BuildConfig.VERSION_CODE}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
