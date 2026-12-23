@@ -289,8 +289,9 @@ fun SettingsPage(
     onClose: () -> Unit,
     pad: Boolean,
     active: Boolean,
+    initialSection: String? = null,
 ) {
-    var sub by remember { mutableStateOf<SettingsSub?>(null) }
+    var sub by remember(initialSection) { mutableStateOf(SettingsSub.entries.firstOrNull { it.name == initialSection }) }
     var showLayoutEditor by remember { mutableStateOf(false) }
     // 0.1.16 第 2 条：一级页各板块首次淡入上浮只播一次——播过的组
     // 记在这里（「我的」页面作用域）；二级页切换会重建 LazyColumn，回来
@@ -303,7 +304,8 @@ fun SettingsPage(
     // 不受影响（新旧内容各拿各的状态）。
     val listStates = remember { mutableMapOf<SettingsSub?, LazyListState>() }
     val backToParent = {
-        sub = when (sub) {
+        if (initialSection != null && sub?.name == initialSection) onClose()
+        else sub = when (sub) {
             SettingsSub.StatusBarLyrics -> SettingsSub.Playback
             else -> null
         }
@@ -345,7 +347,12 @@ fun SettingsPage(
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-            OverlayTitleHeader(
+            if (initialSection != null) {
+                androidx.compose.material3.TopAppBar(
+                    title = { Text(stringResource(activeSub?.titleRes ?: R.string.settings_my)) },
+                    navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.Rounded.Close, stringResource(R.string.common_back)) } },
+                )
+            } else OverlayTitleHeader(
                 title = stringResource(activeSub?.titleRes ?: R.string.settings_my),
                 onBack = navigateBack,
                 onHeightMeasured = {},

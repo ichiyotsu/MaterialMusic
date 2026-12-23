@@ -25,3 +25,65 @@ jobs:
         run: |
           grep -F 'setContent { ExpressiveMusicApp(' app/src/main/java/com/tokimusic/app/MainActivity.kt
           bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expressive-debug-preview
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error
+  visual-smoke:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: expressive-debug-preview
+          path: preview-apk
+      - uses: android-actions/setup-android@v3
+      - name: Verify KVM and install official Android 17 image
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          sdkmanager --channel=3 "platform-tools" "emulator" "system-images;android-37.0;google_apis;x86_64"
+          avdmanager list device -c > /tmp/avd-device-list.txt
+          cat /tmp/avd-device-list.txt | grep -i pixel | tail -15
+          if grep -Fxq 'pixel_10' /tmp/avd-device-list.txt; then
+            echo "no" | avdmanager create avd --force -n expressive_pixel10 -k "system-images;android-37.0;google_apis;x86_64" -d pixel_10
+          else
+            echo "Pixel 10 hardware profile is unavailable; aborting rather than mislabeling a screenshot."
+            exit 1
+          fi
+          nohup "$ANDROID_HOME/emulator/emulator" -avd expressive_pixel10 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/expressive-avd.log 2>&1 &
+          timeout 180 adb wait-for-device
+          for i in $(seq 1 90); do
+            if test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.sdk
+          adb shell wm size
+          adb shell wm density
+      - name: Capture actual preview application
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb install -r preview-apk/app-debug.apk
+          python android/tools/expressive-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expressive-pixel10-smoke-evidence
+          path: |
+            smoke-evidence/*.png
+            smoke-evidence/*.xml
+            smoke-evidence/*.txt
+            /tmp/expressive-avd.log
+          retention-days: 3
+          if-no-files-found: warn

@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.blur
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -18,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -85,7 +90,7 @@ internal fun ExpressivePlayer(
                 ExpressiveLyrics(vm, state, reduceMotion, Modifier.fillMaxSize().padding(insets))
             } else if (pad) {
                 Row(Modifier.fillMaxSize().padding(insets).padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Artwork(song.picUrl, Modifier.fillMaxWidth().widthIn(max = 460.dp).aspectRatio(1f)) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Artwork(song.picUrl, Modifier.widthIn(max = 460.dp).fillMaxWidth().aspectRatio(1f)) }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         PlayerControls(vm, song, state, mode, song.id in liked, reduceMotion, { showLyrics = true }, artist, qqArtist, onAlbum)
                     }
@@ -95,7 +100,7 @@ internal fun ExpressivePlayer(
                     Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    Artwork(song.picUrl, Modifier.fillMaxWidth().widthIn(max = 420.dp).aspectRatio(1f).align(Alignment.CenterHorizontally))
+                    Artwork(song.picUrl, Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(1f).align(Alignment.CenterHorizontally))
                     PlayerControls(vm, song, state, mode, song.id in liked, reduceMotion, { showLyrics = true }, artist, qqArtist, onAlbum)
                 }
             }
@@ -116,12 +121,30 @@ internal fun ExpressivePlayer(
                 }
             }
         }
-        if (showMore && song != null) MoreSheet(vm, hazeAdapter, cover,
-            onPlayNext = { vm.playNext(song); showMore = false },
-            onListenTogether = { showMore = false; showTogether = true },
-            onDismiss = { showMore = false }, pad = pad,
-            onOpenLyrics = { showMore = false; showLyrics = true },
-        )
+        if (showMore && song != null) ModalBottomSheet(onDismissRequest = { showMore = false }) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.player_more), style = MaterialTheme.typography.headlineSmall)
+                Surface(onClick = { vm.playNext(song); showMore = false }, shape = MaterialTheme.shapes.large) {
+                    ListItem(headlineContent = { Text(stringResource(R.string.player_play_next)) }, leadingContent = { Icon(Icons.Rounded.PlaylistAdd, null) })
+                }
+                Surface(onClick = { showMore = false; showTogether = true }, shape = MaterialTheme.shapes.large) {
+                    ListItem(headlineContent = { Text(stringResource(R.string.player_listen_together)) }, leadingContent = { Icon(Icons.Rounded.Groups, null) })
+                }
+                Surface(onClick = { showMore = false; vm.openSongActions(song) }, shape = MaterialTheme.shapes.large) {
+                    ListItem(headlineContent = { Text(song.name) }, supportingContent = { Text(song.artistText) }, leadingContent = { Artwork(song.picUrl, Modifier.size(44.dp)) })
+                }
+                HorizontalDivider()
+                Text(stringResource(R.string.player_lyrics_label), style = MaterialTheme.typography.titleMedium)
+                LyricSwitch(R.string.player_lyric_translation, vm.store.showTranslation) { vm.store.showTranslation = it }
+                LyricSwitch(R.string.player_lyric_romaji, vm.store.showRomaji) { vm.store.showRomaji = it }
+                LyricSwitch(R.string.player_lyric_word_highlight, vm.store.karaokeHighlight) { vm.store.karaokeHighlight = it }
+                LyricSwitch(R.string.player_lyric_blur, vm.store.lyricDistanceBlur) { vm.store.lyricDistanceBlur = it }
+                Text(stringResource(R.string.player_lyric_timing) + " " + vm.store.lyricTimingOffsetMs + "ms")
+                Slider(value = vm.store.lyricTimingOffsetMs.toFloat(), onValueChange = { vm.store.lyricTimingOffsetMs = ((it / 50f).roundToInt() * 50).coerceIn(-500, 500) }, valueRange = -500f..500f, steps = 19)
+                Text(stringResource(R.string.player_lyric_timing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(12.dp))
+            }
+        }
         if (showTogether) ListenTogetherPanel(vm, pad, hazeAdapter, cover) { showTogether = false }
     }
 }
@@ -133,13 +156,13 @@ private fun PlayerControls(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(song.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(song.name, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMediumEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(song.artistText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(enabled = song.artists.isNotEmpty()) {
+                modifier = Modifier.minimumInteractiveComponentSize().clickable(enabled = song.artists.isNotEmpty()) {
                     song.artists.firstOrNull()?.let { if (it.mid.isNotBlank()) qqArtist(it.mid) else if (it.id > 0) artist(it.id) }
                 })
             if (song.albumName.isNotBlank()) Text(song.albumName, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(enabled = song.albumId > 0 || song.albumMid.isNotBlank()) { album(song) }, style = MaterialTheme.typography.bodyMedium)
+                modifier = Modifier.minimumInteractiveComponentSize().clickable(enabled = song.albumId > 0 || song.albumMid.isNotBlank()) { album(song) }, style = MaterialTheme.typography.bodyMedium)
         }
         FilledTonalIconButton(onClick = lyrics) { Icon(Icons.Rounded.Lyrics, stringResource(R.string.player_lyrics_label)) }
     }
@@ -148,7 +171,7 @@ private fun PlayerControls(
         FilledTonalButton(onClick = vm.player::previous, modifier = Modifier.weight(1f).height(72.dp), shape = MaterialTheme.shapes.extraLarge) {
             Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.player_prev), Modifier.size(32.dp))
         }
-        Button(onClick = vm.player::toggle, modifier = Modifier.weight(1.28f).height(80.dp), shape = if (state.isPlaying) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge) {
+        FilledIconToggleButton(checked = state.isPlaying, onCheckedChange = { vm.player.toggle() }, modifier = Modifier.weight(1.28f).height(80.dp), shapes = IconButtonDefaults.toggleableShapes(shape = MaterialTheme.shapes.extraLarge, checkedShape = MaterialTheme.shapes.large, pressedShape = MaterialTheme.shapes.medium)) {
             Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (state.isPlaying) R.string.common_pause else R.string.common_play), Modifier.size(38.dp))
         }
         FilledTonalButton(onClick = vm.player::next, modifier = Modifier.weight(1f).height(72.dp), shape = MaterialTheme.shapes.extraLarge) {
@@ -196,7 +219,8 @@ private fun WavySeek(vm: AppViewModel, state: PlayerState, reduceMotion: Boolean
 @Composable
 private fun ExpressiveLyrics(vm: AppViewModel, state: PlayerState, reduceMotion: Boolean, modifier: Modifier) {
     val lyrics by vm.lyrics.collectAsState()
-    val current = lyrics.indexOfLast { it.startMs <= state.positionMs }
+    val lyricPosition = (state.positionMs - vm.store.lyricTimingOffsetMs).coerceAtLeast(0L)
+    val current = lyrics.indexOfLast { it.startMs <= lyricPosition }
     val list = rememberLazyListState()
     LaunchedEffect(current, lyrics.size) {
         if (current >= 0) {
@@ -210,13 +234,13 @@ private fun ExpressiveLyrics(vm: AppViewModel, state: PlayerState, reduceMotion:
             itemsIndexed(lyrics) { i, line ->
                 val active = i == current
                 val on = MaterialTheme.colorScheme.onSurface
-                val dim = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                Column(Modifier.fillMaxWidth().clickable { vm.player.seekTo(line.startMs) }) {
+                val dim = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(Modifier.fillMaxWidth().clickable { vm.player.seekTo((line.startMs + vm.store.lyricTimingOffsetMs).coerceAtLeast(0L)) }.then(if (!active && vm.store.lyricDistanceBlur && !reduceMotion && abs(i-current) > 1) Modifier.blur(2.dp) else Modifier)) {
                     if (vm.store.showRomaji && !line.romaji.isNullOrBlank()) Text(line.romaji.orEmpty(), color = if (active) on else dim, style = MaterialTheme.typography.bodyLarge)
                     Text(
                         text = buildAnnotatedString {
                             line.words.forEach { word ->
-                                pushStyle(SpanStyle(color = if (active && word.startMs <= state.positionMs) MaterialTheme.colorScheme.primary else if (active) on else dim,
+                                pushStyle(SpanStyle(color = if (active && (!vm.store.karaokeHighlight || word.startMs <= lyricPosition)) MaterialTheme.colorScheme.primary else if (active) on else dim,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal))
                                 append(word.text); pop()
                             }
@@ -233,4 +257,9 @@ private fun ExpressiveLyrics(vm: AppViewModel, state: PlayerState, reduceMotion:
             Spacer(Modifier.width(8.dp)); Text(stringResource(if (state.isPlaying) R.string.common_pause else R.string.common_play))
         }
     }
+}
+
+@Composable
+private fun LyricSwitch(label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(headlineContent = { Text(stringResource(label)) }, trailingContent = { Switch(checked = checked, onCheckedChange = onChange) })
 }

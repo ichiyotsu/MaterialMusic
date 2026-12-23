@@ -4,6 +4,12 @@ package com.tokimusic.app.ui.expressive
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
@@ -147,7 +153,7 @@ fun ExpressiveMusicApp(
             LocalVerifiedDownloadKeys provides verifiedDownloadKeys,
         ) {
         when (page) {
-            Page.Settings -> SettingsPage(vm, theme, onTheme, back, pad, active = true)
+            Page.Settings -> ExpressiveSettings(vm, theme, onTheme, back, pad)
             Page.Player -> ExpressivePlayer(vm, back, openArtist, openQqArtist, onAlbum = openAlbum, pad = pad, reduceMotion = reduceMotion)
             else -> Scaffold(
                 // Native app bar, and a truly floating toolbar. There is no bottomBar slot or fixed navigation band.
@@ -189,7 +195,7 @@ fun ExpressiveMusicApp(
                 floatingActionButton = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // The mini player is a real floating card, hidden when browsing content.
-                        AnimatedVisibility(visible = expanded && state.current != null) {
+                        AnimatedVisibility(visible = expanded && state.current != null, enter = if (reduceMotion) EnterTransition.None else fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()), exit = if (reduceMotion) ExitTransition.None else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) {
                             state.current?.let { song ->
                                 ElevatedCard(onClick = { open(Page.Player) }) {
                                     Row(Modifier.widthIn(max = 330.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -217,7 +223,7 @@ fun ExpressiveMusicApp(
                         ) {
                             MainArea.entries.forEach { item ->
                                 val icon = when (item) { MainArea.Home -> Icons.Rounded.Home; MainArea.Explore -> Icons.Rounded.Explore; MainArea.Library -> Icons.Rounded.LibraryMusic }
-                                FilledTonalIconToggleButton(checked = area == item && page == null, onCheckedChange = { switch(item) }) {
+                                FilledTonalIconToggleButton(checked = area == item && page == null, onCheckedChange = { switch(item) }, shapes = IconButtonDefaults.toggleableShapes()) {
                                     Icon(icon, stringResource(item.label))
                                 }
                             }
@@ -237,9 +243,9 @@ fun ExpressiveMusicApp(
                             MainArea.Explore -> ExpressiveExplore(vm, openPlaylist)
                             MainArea.Library -> ExpressiveLibrary(vm, openPlaylist, openArtist, openQqArtist, { open(Page.Album(it)) }, { open(Page.LibraryDetails(it)) }, { open(Page.Stats) }, { open(Page.Level) })
                         }
-                        is Page.Playlist -> PlaylistDetailScreen(vm, dest.id, 164.dp, onTitle = { title = it }, onOpenArtist = openArtist, onOpenQqArtist = openQqArtist, onFavoriteAction = { followAction = it }, pad = pad, onShowDownloadStatus = { p, count -> downloadStatus = p to count })
-                        is Page.Artist -> ArtistScreen(vm, dest.id, 164.dp, onTitle = { title = it }, onOpenAlbum = { open(Page.Album(it)) }, onOpenArtist = openArtist, onFollowAction = { followAction = it }, qqMid = dest.mid, onOpenQqAlbum = { open(Page.Album(0L, it)) }, onOpenQqArtist = openQqArtist, pad = pad)
-                        is Page.Album -> AlbumDetailScreen(vm, dest.id, 164.dp, onTitle = { title = it }, onOpenArtist = openArtist, qqMid = dest.mid, onOpenQqArtist = openQqArtist, pad = pad)
+                        is Page.Playlist -> ExpressivePlaylist(vm, dest.id, onTitle = { title = it }, onStatus = { p, count -> downloadStatus = p to count })
+                        is Page.Artist -> ExpressiveArtist(vm, dest.id, dest.mid, onTitle = { title = it }, onAlbum = { open(Page.Album(it)) }, onQqAlbum = { open(Page.Album(0L, it)) })
+                        is Page.Album -> ExpressiveAlbum(vm, dest.id, dest.mid, onTitle = { title = it }, onArtist = openArtist, onQqArtist = openQqArtist)
                         Page.Mix -> MixPlaylistScreen(vm, 0.dp, 164.dp, pad = pad, onHeaderVisible = {}, onCoverColors = {}, onScrolledChange = {}, onOpenArtist = openArtist, onOpenQqArtist = openQqArtist)
                         Page.Stats -> ListeningStatsScreen(vm, 0.dp, 164.dp)
                         Page.Level -> LevelDetailScreen(vm, 0.dp, 164.dp)
@@ -295,7 +301,7 @@ private fun ExpressiveHome(vm: AppViewModel, openPlaylist: (Long) -> Unit, onMix
             val songs = mix.ifEmpty { home.daily + home.qqDaily }
             ElevatedCard(onClick = onMix, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.home_mix_title), style = MaterialTheme.typography.displayMedium)
+                    Text(stringResource(R.string.home_mix_title), style = MaterialTheme.typography.displayMediumEmphasized, modifier = Modifier.semantics { heading() })
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         songs.distinctBy { it.id }.take(3).forEach { Artwork(it.picUrl, Modifier.weight(1f).aspectRatio(1f)) }
                     }
@@ -322,9 +328,9 @@ private fun ExpressiveHome(vm: AppViewModel, openPlaylist: (Long) -> Unit, onMix
 private fun ExpressiveExplore(vm: AppViewModel, openPlaylist: (Long) -> Unit) {
     val home by vm.home.collectAsState()
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text(stringResource(R.string.home_recommend_playlists), style = MaterialTheme.typography.headlineMedium) }
+        item { Text(stringResource(R.string.home_recommend_playlists), style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.semantics { heading() }) }
         items((home.playlists + home.qqPlaylists + home.qqToplist).distinctBy { it.id }, key = { "p:${it.id}" }) { pl ->
-            ElevatedCard(onClick = { openPlaylist(pl.id) }, modifier = Modifier.fillMaxWidth()) {
+            Surface(onClick = { openPlaylist(pl.id) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(pl.name) }, supportingContent = { Text(pl.creatorName) }, leadingContent = { Artwork(pl.coverUrl, Modifier.size(64.dp)) })
             }
         }
@@ -341,6 +347,7 @@ private fun ExpressiveLibrary(
 ) {
     var selection by rememberSaveable { mutableStateOf(LibrarySection.Songs) }
     val tracks by vm.localTracks.collectAsState()
+    val home by vm.home.collectAsState()
     val mine by vm.mine.collectAsState()
     val liked by vm.likedSongs.collectAsState()
     val playlists by vm.myPlaylists.collectAsState()
@@ -352,11 +359,11 @@ private fun ExpressiveLibrary(
             LibrarySection.Liked -> { vm.loadLikedSongs(); vm.loadQqLibrary() }
             LibrarySection.Artists -> { vm.loadArtists(); vm.loadQqLibrary() }
             LibrarySection.Albums -> vm.loadAlbums()
-            LibrarySection.Songs, LibrarySection.Local -> vm.refreshLocalTracks()
+            LibrarySection.Songs, LibrarySection.Local -> { vm.refreshLocalTracks(); vm.scanLocalSongs() }
             else -> vm.loadQqLibrary()
         }
     }
-    val songs = remember(tracks, mine.recent, liked, qq) { (vm.localTrackSongs() + mine.recent + liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id } }
+    val songs = remember(tracks, home.localSongs, mine.recent, liked, qq) { (home.localSongs + vm.localTrackSongs() + mine.recent + liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id } }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -373,7 +380,7 @@ private fun ExpressiveLibrary(
         }
         when (selection) {
             LibrarySection.Songs, LibrarySection.Liked, LibrarySection.Local -> {
-                val current = when (selection) { LibrarySection.Local -> vm.localTrackSongs(); LibrarySection.Liked -> (liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id }; else -> songs }
+                val current = when (selection) { LibrarySection.Local -> (home.localSongs + vm.localTrackSongs()).distinctBy { it.source to it.id }; LibrarySection.Liked -> (liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id }; else -> songs }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { vm.play(current.shuffled(), 0) }, enabled = current.isNotEmpty()) { Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.player_mode_shuffle)) }
@@ -385,18 +392,18 @@ private fun ExpressiveLibrary(
             }
             LibrarySection.Playlists -> {
                 items((playlists + qq?.playlists.orEmpty()).distinctBy { it.id }, key = { "playlist:${it.id}" }) { pl ->
-                    ElevatedCard(onClick = { playlist(pl.id) }) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(pl.name) }, supportingContent = { Text(stringResource(R.string.library_liked_count, pl.trackCount)) }, leadingContent = { Artwork(pl.coverUrl, Modifier.size(56.dp)) }) }
+                    Surface(onClick = { playlist(pl.id) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(pl.name) }, supportingContent = { Text(stringResource(R.string.library_liked_count, pl.trackCount)) }, leadingContent = { Artwork(pl.coverUrl, Modifier.size(56.dp)) }) }
                 }
                 item { OutlinedButton(onClick = { details(selection) }) { Text(stringResource(R.string.player_more)) } }
             }
             LibrarySection.Artists -> {
                 items((artists + qq?.followedArtists.orEmpty()).distinctBy { it.id to it.mid }, key = { "artist:${it.id}:${it.mid}" }) { a ->
-                    ElevatedCard(onClick = { if (a.mid.isNotBlank()) qqArtist(a.mid) else artist(a.id) }) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(a.name) }, leadingContent = { Artwork(a.picUrl, Modifier.size(56.dp)) }) }
+                    Surface(onClick = { if (a.mid.isNotBlank()) qqArtist(a.mid) else artist(a.id) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(a.name) }, leadingContent = { Artwork(a.picUrl, Modifier.size(56.dp)) }) }
                 }
                 item { OutlinedButton(onClick = { details(selection) }) { Text(stringResource(R.string.player_more)) } }
             }
             LibrarySection.Albums -> {
-                items(albums, key = { "album:${it.id}" }) { a -> ElevatedCard(onClick = { album(a.id) }) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(a.name) }, supportingContent = { Text(a.artistText) }, leadingContent = { Artwork(a.coverUrl, Modifier.size(56.dp)) }) } }
+                items(albums, key = { "album:${it.id}" }) { a -> Surface(onClick = { album(a.id) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) { ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(a.name) }, supportingContent = { Text(a.artistText) }, leadingContent = { Artwork(a.coverUrl, Modifier.size(56.dp)) }) } }
                 item { OutlinedButton(onClick = { details(selection) }) { Text(stringResource(R.string.player_more)) } }
             }
         }
@@ -405,12 +412,12 @@ private fun ExpressiveLibrary(
 
 private fun LazyListScope.songGroup(title: Int, input: List<Song>, vm: AppViewModel) {
     if (input.isEmpty()) return
-    item { Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 12.dp)) }
+    item { Text(stringResource(title), style = MaterialTheme.typography.headlineSmallEmphasized, modifier = Modifier.padding(top = 12.dp).semantics { heading() }) }
     songRows(input.distinctBy { it.source to it.id }, vm)
 }
 private fun LazyListScope.songRows(songs: List<Song>, vm: AppViewModel) {
     itemsIndexed(songs) { i, song ->
-        ElevatedCard(onClick = { vm.play(songs, i) }, modifier = Modifier.fillMaxWidth()) {
+        Surface(onClick = { vm.play(songs, i) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
             ListItem(
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
