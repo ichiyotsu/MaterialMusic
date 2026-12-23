@@ -1,0 +1,63 @@
+name: Publish verified MaterialMusic Test.1
+on:
+  push:
+    branches: [Test]
+    paths: ['.github/workflows/publish-test1.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'ichiyotsu/MaterialMusic' && github.ref == 'refs/heads/Test' && github.event_name == 'push' && github.event.head_commit.message == 'Publish verified MaterialMusic Test.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0"
+      - name: Download and verify exact signed APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=ichiyotsu/MaterialMusic
+          dir="$RUNNER_TEMP/materialmusic-test1"
+          mkdir -p "$dir"
+          gh api "repos/$repo/actions/runs/51270251741/artifacts" > "$dir/artifacts.json"
+          jq -e '.artifacts | any(.id == 17637190390 and .name == "MaterialMusicTest.1" and .expired == false and .digest == "sha256:0e67761941e16499f9c927a076322075a1173d9cb4fb5d67b464e2f46caa12bf" and .workflow_run.id == 51270251741 and .workflow_run.head_branch == "Test" and .workflow_run.head_sha == "d1c713945e2e0060285c2526bbce1d280abbbb1c")' "$dir/artifacts.json"
+          gh api "repos/$repo/actions/artifacts/17637190390/zip" > "$dir/artifact.zip"
+          printf '%s  %s\n' '0e67761941e16499f9c927a076322075a1173d9cb4fb5d67b464e2f46caa12bf' "$dir/artifact.zip" | sha256sum -c -
+          test "$(unzip -Z1 "$dir/artifact.zip")" = 'MaterialMusicTest.1.apk'
+          unzip -q "$dir/artifact.zip" -d "$dir"
+          apk="$dir/MaterialMusicTest.1.apk"
+          printf '%s  %s\n' '902fe6a1ca8825b19c03c8147f513536d1c2d95b4aa4a2a52738163ffd41e6e2' "$apk" | sha256sum -c -
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$dir/cert.txt"
+          grep -Fx 'Verifies' "$dir/cert.txt"
+          grep -Fx 'Verified using v3 scheme (APK Signature Scheme v3): true' "$dir/cert.txt"
+          grep -Fx 'Number of signers: 1' "$dir/cert.txt"
+          grep -Fxi -e 'Signer #1 certificate SHA-256 digest: f48bac439ab0f5d2e666dd3a0894a805b995428b56a3ae540d93f9046b5e9782' -e 'V3.0 Signer: certificate SHA-256 digest: f48bac439ab0f5d2e666dd3a0894a805b995428b56a3ae540d93f9046b5e9782' "$dir/cert.txt"
+          "$tools/aapt2" dump badging "$apk" > "$dir/badging.txt"
+          grep -F "package: name='com.ichiyotsu.materialmusic.test' versionCode='1' versionName='Test.1'" "$dir/badging.txt"
+          grep -F "application-label:'MaterialMusicTest'" "$dir/badging.txt"
+      - name: Publish prerelease against verified source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=ichiyotsu/MaterialMusic
+          dir="$RUNNER_TEMP/materialmusic-test1"
+          tag=Test.1
+          apk="$dir/MaterialMusicTest.1.apk"
+          gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[].tag_name' > "$dir/release-tags.txt"
+          if grep -Fxq "$tag" "$dir/release-tags.txt"; then echo "Release already exists"; exit 1; fi
+          gh api "repos/$repo/git/matching-refs/tags/$tag" > "$dir/tag-refs.json"
+          jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' "$dir/tag-refs.json"
+          gh release create "$tag" "$apk" --repo "$repo" --target d1c713945e2e0060285c2526bbce1d280abbbb1c --title "Test.1" --prerelease --notes "首个独立 MaterialMusic 测试版：原生 Material 3 Expressive 主题、底栏、控件与弹窗。保留播放器、媒体库和歌词主要功能。Android 16+；已通过单元测试、Release 编译和签名校验，实机界面验证仍待进行。"
+          gh release view "$tag" --repo "$repo" --json tagName,isPrerelease,isDraft,assets,url
+          mkdir "$dir/redownload"
+          gh release download "$tag" --repo "$repo" --pattern 'MaterialMusicTest.1.apk' --dir "$dir/redownload"
+          printf '%s  %s\n' '902fe6a1ca8825b19c03c8147f513536d1c2d95b4aa4a2a52738163ffd41e6e2' "$dir/redownload/MaterialMusicTest.1.apk" | sha256sum -c -
+          gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha' | grep -Fx 'd1c713945e2e0060285c2526bbce1d280abbbb1c'

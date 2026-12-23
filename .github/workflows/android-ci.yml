@@ -2,6 +2,7 @@ name: Android CI
 on:
   push:
     branches: [Test]
+    paths: ['android/**', 'shared/**']
   pull_request:
 permissions:
   contents: read
