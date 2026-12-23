@@ -20,6 +20,10 @@ import com.tokimusic.app.data.api.QqSongUrlResult
 import com.tokimusic.app.data.api.QrCheck
 import com.tokimusic.app.data.api.apiErrorText
 import com.tokimusic.app.data.decodeQueue
+import com.tokimusic.app.data.QueueHistoryEntry
+import com.tokimusic.app.data.decodeQueueHistory
+import com.tokimusic.app.data.encodeQueueHistory
+import com.tokimusic.app.data.appendQueueHistory
 import com.tokimusic.app.data.completePlaylistDurationMs
 import com.tokimusic.app.data.encodeQueue
 import com.tokimusic.app.data.local.LocalBucket
@@ -161,6 +165,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app as TokiMusicApplication
     val api = container.api; val qqClient = container.qqClient; val store = container.store; val player = container.player
     val versionName: String = BuildConfig.VERSION_NAME // real version, never hardcoded in UI
+    private val _queueHistory = MutableStateFlow(decodeQueueHistory(store.queueHistoryJson))
+    val queueHistory: StateFlow<List<QueueHistoryEntry>> = _queueHistory
+    fun removeQueueHistory(entry: QueueHistoryEntry) {
+        val next = _queueHistory.value.filterNot { it == entry }
+        _queueHistory.value = next
+        store.queueHistoryJson = encodeQueueHistory(next)
+    }
+    fun replayQueueHistory(entry: QueueHistoryEntry) {
+        val playable = entry.songs.filter { songBlockedLabel(it) == null }
+        if (playable.isNotEmpty()) play(playable, 0)
+    }
     private val _home = MutableStateFlow(HomeUiState()); val home: StateFlow<HomeUiState> = _home
     private val _profile = MutableStateFlow<UserProfile?>(null); val profile: StateFlow<UserProfile?> = _profile
     private val _authState = MutableStateFlow(AuthState.Unknown); val authState: StateFlow<AuthState> = _authState
@@ -1423,7 +1438,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             var savedIds: List<Long> = emptyList()
             var savedIndex = -1
+            var recordedIds = emptyList<Pair<MusicSource, Long>>()
             player.state.collect { st ->
+                val playedIds = st.queue.map { it.source to it.id }
+                if (st.isPlaying && playedIds.isNotEmpty() && playedIds != recordedIds) {
+                    recordedIds = playedIds
+                    val next = appendQueueHistory(_queueHistory.value, st.queue, System.currentTimeMillis())
+                    _queueHistory.value = next
+                    store.queueHistoryJson = encodeQueueHistory(next)
+                }
                 val ids = st.queue.map { it.id }
                 if (ids != savedIds || st.index != savedIndex) {
                     savedIds = ids; savedIndex = st.index

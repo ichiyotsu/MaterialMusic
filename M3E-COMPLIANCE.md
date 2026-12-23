@@ -9,7 +9,7 @@ The app pins AndroidX Material3 1.5.0-beta02; prefer its resolved signatures and
 - [Android adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive)
 - [AndroidX floating toolbar](https://developer.android.com/reference/kotlin/androidx/compose/material3/HorizontalFloatingToolbar.composable), [wavy indicator](https://developer.android.com/reference/kotlin/androidx/compose/material3/LinearWavyProgressIndicator.composable), [slider](https://developer.android.com/reference/kotlin/androidx/compose/material3/Slider.composable).
 - [Official Androidify](https://github.com/android/androidify) and [official Jetcaster](https://github.com/android/compose-samples/tree/main/Jetcaster); [community Catalog](https://github.com/meticha/material-3-expressive-catalog) is a demonstration, not the standard.
-- Read-only community skill cross-checks: [M3E-Skills](https://github.com/mfskys/M3E-Skills) (Apache-2.0), [android-design](https://github.com/charliesbot/android-design), [material-skill](https://github.com/gdlbo/material-skill). These are not official Google publications. No code, assets, scripts, fonts, or skill text copied or installed. Advice checked against official docs and compiled library. PixelPlayer screenshots are visual references only.
+- Read-only community skill cross-checks: [M3E-Skills](https://github.com/mfskys/M3E-Skills) (Apache-2.0), [android-design](https://github.com/charliesbot/android-design), [material-skill](https://github.com/gdlbo/material-skill). These are not official Google publications. No code, assets, scripts, fonts, or skill text copied or installed. Advice checked against official docs and compiled library. PixelPlayer and five user-supplied screenshots are visual references only. The source photographs and artist artwork were not copied; cards use actual provider/local data. No history or mood classifications are invented.
 
 ## Original implementation rules
 1. One primary action per area; typography and whitespace first, one emphasis-bearing surface and low tonal surfaces for repeated rows. No decorative glass or unnecessary elevation.
@@ -23,8 +23,8 @@ The app pins AndroidX Material3 1.5.0-beta02; prefer its resolved signatures and
 | Screen | Current component choice / evidence in source | Status / follow-up |
 | --- | --- | --- |
 | Root navigation | Scaffold/TopAppBar, native HorizontalFloatingToolbar/FAB with vertical nested-scroll collapse and selectable icons; MotionScheme, insets, back stack | Source-implemented; test scroll/accessibility/large fonts on device |
-| Home | emphasized mix headline, hero action, real artwork, tonal song list and wavy loading | native; refine empty/mix artwork after visual capture |
-| Explore | emphasized heading, real playlist/track ListItems, tonal surfaces, loading/retry | native; verify empty/no-source states |
+| Home | time-based greeting, artwork-derived horizontal Quick Picks, Mix hero, true provider daily cards, local queue-history replay/delete, monthly records and recent playback | native, empty sections omitted; device visual review pending |
+| Explore | emphasized headings, actual genre FilterChips, horizontal Quick Picks and large+small Speed Dial cards, record-like Mix decoration, actual playlist/charts/memory rails | native; actual source metadata, no invented moods; verify empty/no-source states |
 | Library | FilterChip categories, tonal ListItem rows, playback, shuffle, artist/album/playlist routes | native; tablet grid vs list, sorting and offline import through adapter remain |
 | Player | MaterialExpressiveTheme album palette, native controls including shape-morph play toggle, Slider with WavyProgressIndicator track, native queue modal | native; verify real audio, drag, queue and small/wide windows |
 | Lyrics | current line highlight, translation/romanization, word timing + offset and native seek, app settings honored | native; manual TalkBack, high font size, offset/seek accuracy pending |

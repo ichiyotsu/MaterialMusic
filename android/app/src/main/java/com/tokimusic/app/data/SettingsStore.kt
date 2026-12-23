@@ -291,6 +291,8 @@ class SettingsStore(context: Context) : ApiSettings, com.tokimusic.app.data.api.
     /** 上次播放队列（第六轮第二批第 2 项）：JSON 数组，元素 {id,name,artist,album,pic,duration,source,sourceId}；冷启动恢复队列不自动播放，MiniPlayer 显示最后一首。 */
     var lastQueueJson: String get() = prefs.getString("last_queue_json", "") ?: ""
         set(v) { prefs.edit().putString("last_queue_json", v).apply() }
+    var queueHistoryJson: String get() = prefs.getString("material_queue_history", "") ?: ""
+        set(v) { prefs.edit().putString("material_queue_history", v).apply() }
     var lastQueueIndex: Int get() = prefs.getInt("last_queue_index", 0)
         set(v) { prefs.edit().putInt("last_queue_index", v).apply() }
     /** 收藏的歌单（0.1.12 歌单页收藏星星）：本地收藏态，不走服务端；

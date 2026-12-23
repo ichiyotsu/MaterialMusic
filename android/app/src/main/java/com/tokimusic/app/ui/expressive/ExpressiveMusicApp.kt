@@ -157,7 +157,7 @@ fun ExpressiveMusicApp(
                 topBar = {
                     TopAppBar(
                         title = { Text(
-                            if (page == null) stringResource(area.label) else title.ifBlank {
+                            if (page == null) (if (area == MainArea.Home) "MaterialMusic" else stringResource(area.label)) else title.ifBlank {
                                 when (page) {
                                     Page.Mix -> stringResource(R.string.home_mix_title)
                                     Page.Stats -> stringResource(R.string.library_listening_time)
@@ -170,6 +170,7 @@ fun ExpressiveMusicApp(
                                 }
                             },
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
                         ) },
                         navigationIcon = {
                             if (page != null) IconButton(onClick = back) {
@@ -194,18 +195,21 @@ fun ExpressiveMusicApp(
                         // The mini player is a real floating card, hidden when browsing content.
                         AnimatedVisibility(visible = expanded && state.current != null, enter = if (reduceMotion) EnterTransition.None else fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()), exit = if (reduceMotion) ExitTransition.None else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) {
                             state.current?.let { song ->
-                                ElevatedCard(onClick = { open(Page.Player) }) {
-                                    Row(Modifier.widthIn(max = 330.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Artwork(song.picUrl, Modifier.size(44.dp))
-                                        Spacer(Modifier.width(10.dp))
-                                        Column(Modifier.weight(1f, fill = false).widthIn(max = 160.dp)) {
-                                            Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-                                            Text(song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                                ExpressiveArtworkTheme(song.id, song.picUrl) {
+                                    Surface(onClick = { open(Page.Player) }, shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+                                        Row(Modifier.widthIn(max = 420.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Artwork(song.picUrl, Modifier.size(44.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Column(Modifier.weight(1f, fill = false).widthIn(max = 160.dp)) {
+                                                Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmallEmphasized)
+                                                Text(song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            IconButton(onClick = { vm.player.previous() }) { Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.player_prev)) }
+                                            FilledIconButton(onClick = { vm.player.toggle() }) {
+                                                Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (state.isPlaying) R.string.common_pause else R.string.common_play))
+                                            }
+                                            IconButton(onClick = { vm.player.next() }) { Icon(Icons.Rounded.SkipNext, stringResource(R.string.player_next)) }
                                         }
-                                        FilledTonalIconButton(onClick = { vm.player.toggle() }) {
-                                            Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (state.isPlaying) R.string.common_pause else R.string.common_play))
-                                        }
-                                        IconButton(onClick = { vm.player.next() }) { Icon(Icons.Rounded.SkipNext, stringResource(R.string.player_next)) }
                                     }
                                 }
                             }
@@ -213,8 +217,8 @@ fun ExpressiveMusicApp(
                         HorizontalFloatingToolbar(
                             expanded = expanded,
                             floatingActionButton = {
-                                FloatingActionButton(onClick = { expanded = !expanded }) {
-                                    Icon(if (expanded) Icons.Rounded.ExpandMore else Icons.Rounded.Menu, stringResource(if (expanded) R.string.settings_collapse else R.string.player_more))
+                                FloatingActionButton(onClick = { if (expanded) searching = true else expanded = true }) {
+                                    Icon(if (expanded) Icons.Rounded.Search else Icons.Rounded.Menu, stringResource(if (expanded) R.string.nav_search else R.string.player_more))
                                 }
                             },
                         ) {
@@ -236,8 +240,8 @@ fun ExpressiveMusicApp(
                 Box(scrollModifier) {
                     when (val dest = page) {
                         null -> when (area) {
-                            MainArea.Home -> ExpressiveHome(vm, openPlaylist, onMix = { open(Page.Mix) }, onLocal = { open(Page.LibraryDetails(LibrarySection.Local)) })
-                            MainArea.Explore -> ExpressiveExplore(vm, openPlaylist)
+                            MainArea.Home -> DiscoveryHome(vm, openPlaylist, openMix = { open(Page.Mix) }, openLocal = { open(Page.LibraryDetails(LibrarySection.Local)) })
+                            MainArea.Explore -> DiscoveryExplore(vm, openPlaylist, onMix = { open(Page.Mix) })
                             MainArea.Library -> ExpressiveLibrary(vm, openPlaylist, openArtist, openQqArtist, { open(Page.Album(it)) }, { open(Page.LibraryDetails(it)) }, { open(Page.Stats) }, { open(Page.Level) })
                         }
                         is Page.Playlist -> ExpressivePlaylist(vm, dest.id, onTitle = { title = it }, onStatus = { p, count -> downloadStatus = p to count })
@@ -284,55 +288,6 @@ internal fun Artwork(url: String, modifier: Modifier = Modifier) {
     Surface(modifier = modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
         if (url.isNotBlank()) AsyncImage(url, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.MusicNote, null) }
-    }
-}
-
-@Composable
-private fun ExpressiveHome(vm: AppViewModel, openPlaylist: (Long) -> Unit, onMix: () -> Unit, onLocal: () -> Unit) {
-    val home by vm.home.collectAsState()
-    val mine by vm.mine.collectAsState()
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            val mix = home.favoriteMix.songs
-            val songs = mix.ifEmpty { home.daily + home.qqDaily }
-            ElevatedCard(onClick = onMix, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.home_mix_title), style = MaterialTheme.typography.displayMediumEmphasized, modifier = Modifier.semantics { heading() })
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        songs.distinctBy { it.id }.take(3).forEach { Artwork(it.picUrl, Modifier.weight(1f).aspectRatio(1f)) }
-                    }
-                    Button(onClick = { if (songs.isNotEmpty()) vm.play(songs.shuffled(), 0) else onMix() }) {
-                        Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.player_mode_shuffle))
-                    }
-                }
-            }
-        }
-        if (home.localMode) {
-            item { FilledTonalButton(onClick = onLocal) { Text(stringResource(R.string.library_local)) } }
-            songGroup(R.string.library_local, home.localSongs, vm)
-        } else {
-            songGroup(R.string.home_daily, home.daily + home.qqDaily, vm)
-            songGroup(R.string.home_radar, home.radar + home.qqRadar, vm)
-        }
-        songGroup(R.string.library_songs, mine.recent, vm)
-        if (home.loading) item { LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth()) }
-        if (home.error) item { OutlinedButton(onClick = { vm.refreshHome() }) { Text(stringResource(R.string.common_retry)) } }
-    }
-}
-
-@Composable
-private fun ExpressiveExplore(vm: AppViewModel, openPlaylist: (Long) -> Unit) {
-    val home by vm.home.collectAsState()
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text(stringResource(R.string.home_recommend_playlists), style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.semantics { heading() }) }
-        items((home.playlists + home.qqPlaylists + home.qqToplist).distinctBy { it.id }, key = { "p:${it.id}" }) { pl ->
-            Surface(onClick = { openPlaylist(pl.id) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                ListItem(colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent), headlineContent = { Text(pl.name) }, supportingContent = { Text(pl.creatorName) }, leadingContent = { Artwork(pl.coverUrl, Modifier.size(64.dp)) })
-            }
-        }
-        songGroup(R.string.home_recommend_songs, home.newSongs + home.qqNewSongs, vm)
-        if (home.loading) item { LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth()) }
-        if (home.error) item { OutlinedButton(onClick = { vm.refreshHome() }) { Text(stringResource(R.string.common_retry)) } }
     }
 }
 

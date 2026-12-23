@@ -546,4 +546,16 @@
     <string name="settings_system_lyrics_group">在系統中顯示</string>
     <string name="player_layout_player_home">播放器主頁</string>
     <string name="player_layout_lyrics_page">歌詞頁</string>
+    <string name="material_good_morning">早安</string>
+    <string name="material_good_afternoon">午安</string>
+    <string name="material_good_evening">晚安</string>
+    <string name="material_quick_picks">精選快捷</string>
+    <string name="material_speed_dial">快速播放</string>
+    <string name="material_all">全部</string>
+    <string name="material_charts">排行榜</string>
+    <string name="material_queue_history">播放佇列記錄</string>
+    <string name="material_saved_queues">%1$d 個已儲存佇列</string>
+    <string name="material_replay_queue">重新播放佇列</string>
+    <string name="material_full_daily">查看完整每日推薦</string>
+    <string name="material_recent_playback">最近播放</string>
 </resources>

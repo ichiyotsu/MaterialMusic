@@ -15,3 +15,5 @@ This branch replaces the launch entry point with a new presentation root. It doe
 - https://github.com/android/compose-samples/tree/main/Jetcaster
 
 Remaining: replace explicitly retained secondary adapters, verify wide devices, test actual playback and UI on-device; no release from this branch. See M3E-COMPLIANCE.md for the per-page and accessibility audit.
+
+The reference-driven Home/Explore design pass adds responsive native artwork cards with album-derived color, a real daily-provider playlist block, time-of-day greeting, actual genre chips, a decorative record-style Mix, and monthly-memory rails. New on-device queue history saves up to six distinct actual played queues, replays available tracks, and supports removal; empty history is not fabricated. No networking or cloud synchronization was added for this history.

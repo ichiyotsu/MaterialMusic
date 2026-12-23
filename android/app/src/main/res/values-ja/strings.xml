@@ -597,4 +597,16 @@
     <string name="settings_system_lyrics_group">システムに表示</string>
     <string name="player_layout_player_home">プレーヤーホーム</string>
     <string name="player_layout_lyrics_page">歌詞画面</string>
+    <string name="material_good_morning">おはよう</string>
+    <string name="material_good_afternoon">こんにちは</string>
+    <string name="material_good_evening">こんばんは</string>
+    <string name="material_quick_picks">クイックピック</string>
+    <string name="material_speed_dial">クイック再生</string>
+    <string name="material_all">すべて</string>
+    <string name="material_charts">ランキング</string>
+    <string name="material_queue_history">キュー履歴</string>
+    <string name="material_saved_queues">保存したキュー %1$d 件</string>
+    <string name="material_replay_queue">キューを再生</string>
+    <string name="material_full_daily">毎日のおすすめをすべて表示</string>
+    <string name="material_recent_playback">最近再生した曲</string>
 </resources>

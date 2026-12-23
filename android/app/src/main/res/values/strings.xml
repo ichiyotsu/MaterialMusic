@@ -608,4 +608,16 @@
     <string name="settings_system_lyrics_group">在系统中显示</string>
     <string name="player_layout_player_home">播放器主页</string>
     <string name="player_layout_lyrics_page">歌词页</string>
+    <string name="material_good_morning">早上好</string>
+    <string name="material_good_afternoon">下午好</string>
+    <string name="material_good_evening">晚上好</string>
+    <string name="material_quick_picks">精选快捷</string>
+    <string name="material_speed_dial">快速播放</string>
+    <string name="material_all">全部</string>
+    <string name="material_charts">排行榜</string>
+    <string name="material_queue_history">播放队列历史</string>
+    <string name="material_saved_queues">%1$d 个已保存队列</string>
+    <string name="material_replay_queue">重新播放队列</string>
+    <string name="material_full_daily">查看完整每日推荐</string>
+    <string name="material_recent_playback">最近播放</string>
 </resources>

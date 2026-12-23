@@ -76,3 +76,25 @@ fun decodeQueue(json: String): List<Song> {
         }
     }.getOrDefault(emptyList())
 }
+
+/** Local queue history records only queues which actually played, never suggested content. */
+data class QueueHistoryEntry(val recordedAt: Long, val songs: List<Song>)
+fun encodeQueueHistory(entries: List<QueueHistoryEntry>): String = JSONArray().apply {
+    entries.forEach { put(JSONObject().put("at", it.recordedAt).put("songs", encodeQueue(it.songs))) }
+}.toString()
+
+fun decodeQueueHistory(json: String): List<QueueHistoryEntry> = runCatching {
+    val arr = JSONArray(json)
+    (0 until arr.length()).mapNotNull { i ->
+        val item = arr.optJSONObject(i) ?: return@mapNotNull null
+        val songs = decodeQueue(item.optString("songs"))
+        val at = item.optLong("at")
+        if (songs.isEmpty() || at <= 0L) null else QueueHistoryEntry(at, songs)
+    }.take(6)
+}.getOrDefault(emptyList())
+
+fun appendQueueHistory(entries: List<QueueHistoryEntry>, songs: List<Song>, at: Long): List<QueueHistoryEntry> {
+    if (songs.isEmpty()) return entries
+    val ids = songs.map { it.source to it.id }
+    return (listOf(QueueHistoryEntry(at, songs)) + entries.filterNot { it.songs.map { song -> song.source to song.id } == ids }).take(6)
+}

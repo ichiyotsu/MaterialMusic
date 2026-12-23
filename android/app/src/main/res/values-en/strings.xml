@@ -604,4 +604,16 @@
     <string name="settings_system_lyrics_group">System display</string>
     <string name="player_layout_player_home">Player home</string>
     <string name="player_layout_lyrics_page">Lyrics page</string>
+    <string name="material_good_morning">Good morning</string>
+    <string name="material_good_afternoon">Good afternoon</string>
+    <string name="material_good_evening">Good evening</string>
+    <string name="material_quick_picks">Quick Picks</string>
+    <string name="material_speed_dial">Speed Dial</string>
+    <string name="material_all">All</string>
+    <string name="material_charts">Charts</string>
+    <string name="material_queue_history">Queue history</string>
+    <string name="material_saved_queues">%1$d saved queues</string>
+    <string name="material_replay_queue">Replay queue</string>
+    <string name="material_full_daily">View full daily playlist</string>
+    <string name="material_recent_playback">Recently played</string>
 </resources>

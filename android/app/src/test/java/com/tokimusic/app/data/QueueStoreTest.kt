@@ -65,4 +65,27 @@ class QueueStoreTest {
         assertEquals(1, restored.size)
         assertEquals(MusicSource.NETEASE, restored[0].source)
     }
+
+    @Test fun queueHistoryRoundTripAndDedupe() {
+        val first = listOf(neSong(), qqSong())
+        val next = appendQueueHistory(emptyList(), first, 1000L)
+        val same = appendQueueHistory(next, first, 2000L)
+        assertEquals(1, same.size)
+        assertEquals(2000L, same.single().recordedAt)
+        val two = appendQueueHistory(same, listOf(localSong()), 3000L)
+        val restored = decodeQueueHistory(encodeQueueHistory(two))
+        assertEquals(2, restored.size)
+        assertEquals(MusicSource.LOCAL, restored.first().songs.first().source)
+        assertEquals(first.map { it.id }, restored.last().songs.map { it.id })
+        assertEquals(emptyList<QueueHistoryEntry>(), decodeQueueHistory("invalid"))
+    }
+
+    @Test fun queueHistoryIsBoundedAndIgnoresEmptyQueues() {
+        val entries = (1L..9L).fold(emptyList<QueueHistoryEntry>()) { old, id ->
+            appendQueueHistory(old, listOf(neSong().copy(id = id)), id)
+        }
+        assertEquals(6, entries.size)
+        assertEquals(9L, entries.first().recordedAt)
+        assertEquals(entries, appendQueueHistory(entries, emptyList(), 10L))
+    }
 }

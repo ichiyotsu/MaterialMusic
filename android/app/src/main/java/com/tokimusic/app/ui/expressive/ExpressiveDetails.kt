@@ -220,9 +220,9 @@ internal fun ExpressiveArtist(vm: AppViewModel, id: Long, mid: String?, onTitle:
     }
 }
 
-private data class PlayableTracks(val playable: List<Song>, val blocked: Map<Pair<MusicSource,Long>,String?>)
+internal data class PlayableTracks(val playable: List<Song>, val blocked: Map<Pair<MusicSource,Long>,String?>)
 @Composable
-private fun rememberPlayable(songs: List<Song>, vm: AppViewModel): PlayableTracks {
+internal fun rememberPlayable(songs: List<Song>, vm: AppViewModel): PlayableTracks {
     val n by vm.neteaseEnabled.collectAsState()
     val q by vm.qqEnabled.collectAsState()
     val keys by vm.localKeys.collectAsState()
@@ -232,7 +232,7 @@ private fun rememberPlayable(songs: List<Song>, vm: AppViewModel): PlayableTrack
     }
 }
 @Composable
-private fun ExpressiveArtworkTheme(id: Long, url: String, content: @Composable () -> Unit) {
+internal fun ExpressiveArtworkTheme(id: Long, url: String, content: @Composable () -> Unit) {
     val palette = rememberCoverColors(id, url)
     val dark = LocalDarkTheme.current
     val base = MaterialTheme.colorScheme
