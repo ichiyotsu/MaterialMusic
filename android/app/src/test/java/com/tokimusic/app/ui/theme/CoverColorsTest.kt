@@ -190,13 +190,13 @@ class CoverColorsTest {
     @Test
     fun moreSheetVeilComesFromCoverColorsAndFollowsMode() {
         // 本轮第 9 条：更多面板底色取播放器主题色（封面渐变中点），
-        // 深色模式压深、浅色模式提亮，alpha 同为全局 veil 强度 0.45。
+        // 深色模式压深、浅色模式提亮，MaterialMusic 使用不透明容器（alpha 1.0）。
         val top = androidx.compose.ui.graphics.Color(0xFF8A4A22)
         val bottom = androidx.compose.ui.graphics.Color(0xFF3A2010)
         val dark = moreSheetGlassVeil(top, bottom, lightMode = false)
         val light = moreSheetGlassVeil(top, bottom, lightMode = true)
-        assertEquals(0.45f, dark.alpha, 0.001f)
-        assertEquals(0.45f, light.alpha, 0.001f)
+        assertEquals(1f, dark.alpha, 0.001f)
+        assertEquals(1f, light.alpha, 0.001f)
         // 深色版整体比渐变中点暗、浅色版整体比中点亮。
         val mid = androidx.compose.ui.graphics.lerp(top, bottom, 0.5f)
         assertTrue(dark.red < mid.red && dark.green < mid.green)
@@ -223,7 +223,7 @@ class CoverColorsTest {
         )
         val settingsDark = settingsSheetGlassVeil(colors, lightMode = false)!!
         val moreDark = moreSheetGlassVeil(colors.top, colors.bottom, lightMode = false)
-        assertEquals(0.45f, settingsDark.alpha, 0.001f)
+        assertEquals(1f, settingsDark.alpha, 0.001f)
         // 深灰配方比更多面板的纯黑压法明显更亮（与页底分隔），但仍是深色。
         assertTrue(settingsDark.red > moreDark.red + 0.03f)
         assertTrue(settingsDark.green > moreDark.green + 0.03f)
