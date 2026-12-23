@@ -92,7 +92,7 @@ jobs:
           apk_bytes=$(stat -c %s preview-apk/app-debug.apk)
           printf 'apk_bytes=%s\n' "$apk_bytes" | tee smoke-evidence/apk-size.txt
           # Allow at least 1 GiB for APK, extracted native libs, dexopt, and Android storage reserve.
-          guest_free_kib=$(awk '$NF == "/data" {print $4}' smoke-evidence/guest-storage-before-install.txt)
+          guest_free_kib=$(awk '($NF == "/data" || $NF ~ /^\/data\//) && $4 ~ /^[0-9]+$/ {print $4; exit}' smoke-evidence/guest-storage-before-install.txt)
           test -n "$guest_free_kib"
           test "$guest_free_kib" -ge 1048576
           adb install -r preview-apk/app-debug.apk
