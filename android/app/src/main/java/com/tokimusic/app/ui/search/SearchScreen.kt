@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.tokimusic.app.ui.search
 
 import androidx.compose.foundation.background
@@ -6,6 +7,8 @@ import com.tokimusic.app.ui.pressDim
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,6 +29,11 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.*
+import androidx.compose.material.icons.rounded.MoreVert
+import com.tokimusic.app.ui.expressive.Artwork
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -91,216 +99,104 @@ fun SearchResultsPage(
     val home by vm.home.collectAsState()
     val neteaseEnabled by vm.neteaseEnabled.collectAsState()
     val qqEnabled by vm.qqEnabled.collectAsState()
-    val bothEnabled = neteaseEnabled && qqEnabled
-    val searchSource by vm.searchSource.collectAsState()
-    val playerState by vm.player.state.collectAsState()
-    val searchResultsContext = stringResource(R.string.search_results)
-    val lyricSearchContext = stringResource(R.string.search_lyric_search)
-    val qqArtistUnsupportedText = stringResource(R.string.search_qq_artist_unsupported)
-    val cardColor = MaterialTheme.colorScheme.surfaceContainer
+    val source by vm.searchSource.collectAsState()
+    val playback by vm.player.state.collectAsState()
+    val both = neteaseEnabled && qqEnabled
+    val songContext = stringResource(R.string.search_results)
+    val lyricContext = stringResource(R.string.search_lyric_search)
+    val unsupportedArtist = stringResource(R.string.search_qq_artist_unsupported)
     LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = topPadding + 12.dp, bottom = bottomPadding + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = topPadding + 8.dp, bottom = bottomPadding + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (showQueryHeader || bothEnabled) item {
-            SearchCard(cardColor) {
-                if (showQueryHeader) Row(
-                    Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(Icons.Rounded.Search, contentDescription = null)
-                    TokiText(query, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    TokiText(
-                        stringResource(filter.labelRes),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                if (bothEnabled) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    ) {
-                        SearchSourceButton(MusicSource.NETEASE, searchSource == MusicSource.NETEASE) {
-                            vm.setSearchSource(MusicSource.NETEASE)
-                        }
-                        SearchSourceButton(MusicSource.QQ, searchSource == MusicSource.QQ) {
-                            vm.setSearchSource(MusicSource.QQ)
-                        }
-                    }
-                }
+        if (showQueryHeader) item {
+            ListItem(headlineContent = { Text(query) }, supportingContent = { Text(stringResource(filter.labelRes)) }, leadingContent = { Icon(Icons.Rounded.Search, null) }, modifier = Modifier.clickable(onClick = onEdit))
+        }
+        if (both) item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
+                FilterChip(source == MusicSource.NETEASE, { vm.setSearchSource(MusicSource.NETEASE) }, { Text("NeteaseMusic") })
+                FilterChip(source == MusicSource.QQ, { vm.setSearchSource(MusicSource.QQ) }, { Text("QQMusic") })
             }
         }
         when {
-            home.localMode -> item {
-                SearchCard(cardColor) {
-                    SearchHint(stringResource(R.string.search_local_mode_note))
-                }
-            }
-            home.searching -> item {
-                SearchCard(cardColor) {
-                    TokiText(
-                        stringResource(R.string.search_searching),
-                        Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            filter == SearchFilter.Songs -> {
-                if (home.searchResults.isEmpty()) {
-                    item { SearchCard(cardColor) { EmptyResultHint() } }
-                } else {
-                    item {
-                        SearchCard(cardColor) {
-                            home.searchResults.forEachIndexed { i, song ->
-                                if (i > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 84.dp, end = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                    )
+            home.localMode -> item { Text(stringResource(R.string.search_local_mode_note), Modifier.padding(16.dp)) }
+            home.searching -> item { Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(24.dp)); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.search_searching))
+            } }
+            filter == SearchFilter.Songs || (filter == SearchFilter.Lyrics && source != MusicSource.QQ) -> {
+                val songs = if (filter == SearchFilter.Lyrics) home.searchLyricResults else home.searchResults
+                if (songs.isEmpty()) item { Text(stringResource(R.string.search_no_results), Modifier.padding(16.dp)) }
+                items(songs) { song ->
+                    val localKeys by vm.localKeys.collectAsState()
+                    val blocked = remember(song, neteaseEnabled, qqEnabled, localKeys) { vm.songBlockedLabel(song) }
+                    val play: () -> Unit = {
+                        val queue = songs.filter { vm.songBlockedLabel(it) == null }
+                        val index = queue.indexOf(song)
+                        if (index >= 0) vm.play(queue, index, if (filter == SearchFilter.Lyrics) lyricContext else songContext)
+                    }
+                    val current = song.isCurrentOf(playback.current)
+                    Surface(onClick = play, enabled = blocked == null, color = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+                        ListItem(
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            supportingContent = {
+                                Column {
+                                    Text(blocked ?: song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (both) Text(if(song.source == MusicSource.QQ) "QQMusic" else "NeteaseMusic", style = MaterialTheme.typography.labelSmall)
                                 }
-                                SongRow(
-                                    song,
-                                    horizontalPadding = 16.dp,
-                                    onOpenArtistAt = { resolveArtistTapAt(song, it, onOpenArtist, onOpenQqArtist) },
-                                    onLongPress = { vm.openSongActions(it) },
-                                    showSourceBadge = bothEnabled,
-                                    isCurrent = song.isCurrentOf(playerState.current),
-                                    isPlaying = playerState.isPlaying,
-                                    trailingAction = {
-                                        Box(
-                                            Modifier.size(40.dp).clip(CircleShape)
-                                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                                .clickable { vm.play(home.searchResults, i, searchResultsContext) },
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.common_play), modifier = Modifier.size(24.dp))
+                            },
+                            leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
+                            trailingContent = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (current && playback.isPlaying) Icon(Icons.Rounded.PlayArrow, null)
+                                    if (song.artists.isNotEmpty()) {
+                                        var artistsOpen by remember { mutableStateOf(false) }
+                                        Box {
+                                            IconButton(onClick = { artistsOpen = true }) { Icon(Icons.Rounded.Person, stringResource(R.string.app_artist)) }
+                                            DropdownMenu(artistsOpen, { artistsOpen = false }) {
+                                                song.artists.forEachIndexed { i, artist ->
+                                                    DropdownMenuItem(text = { Text(artist.name) }, onClick = { artistsOpen = false; resolveArtistTapAt(song, i, onOpenArtist, onOpenQqArtist) })
+                                                }
+                                            }
                                         }
-                                    },
-                                ) { vm.play(home.searchResults, i, searchResultsContext) }
-                            }
-                        }
+                                    }
+                                    IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) }
+                                }
+                            },
+                        )
                     }
                 }
             }
             filter == SearchFilter.Playlists -> {
-                if (home.searchPlaylists.isEmpty()) {
-                    item { SearchCard(cardColor) { EmptyResultHint() } }
-                } else {
-                    item {
-                        LazyRow(
-                            Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(horizontal = 24.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            items(home.searchPlaylists) { playlist ->
-                                PlaylistCard(playlist, showSourceBadge = bothEnabled) { onOpenPlaylist(playlist.id) }
-                            }
-                        }
+                if (home.searchPlaylists.isEmpty()) item { Text(stringResource(R.string.search_no_results), Modifier.padding(16.dp)) }
+                items(home.searchPlaylists) { playlist ->
+                    Surface(onClick = { onOpenPlaylist(playlist.id) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent), headlineContent = { Text(playlist.name) },
+                            supportingContent = { Text(if (both) (if(playlist.source == MusicSource.QQ) "QQMusic" else "NeteaseMusic") else playlist.creatorName) },
+                            leadingContent = { Artwork(playlist.coverUrl, Modifier.size(64.dp)) })
                     }
                 }
             }
             filter == SearchFilter.Artists -> {
-                if (home.searchArtists.isEmpty() && home.searchQqArtists.isEmpty()) {
-                    item { SearchCard(cardColor) { EmptyResultHint() } }
-                } else {
-                    item {
-                        SearchCard(cardColor) {
-                            var rowIndex = 0
-                            home.searchArtists.forEach { artist ->
-                                if (rowIndex > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 84.dp, end = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                    )
-                                }
-                                rowIndex++
-                                val rowInteraction = remember { MutableInteractionSource() }
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .clickable(interactionSource = rowInteraction, indication = null) { onOpenArtist(artist.id) }
-                                        .pressDim(rowInteraction)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Avatar(artist.picUrl, size = 48)
-                                    TokiText(artist.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontFamily = com.tokimusic.app.ui.theme.fontFamilyForText(artist.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (bothEnabled) SourceBadge(MusicSource.NETEASE, size = 20)
-                                }
-                            }
-                            home.searchQqArtists.forEach { artist ->
-                                if (rowIndex > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 84.dp, end = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                    )
-                                }
-                                rowIndex++
-                                val rowInteraction = remember { MutableInteractionSource() }
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .clickable(interactionSource = rowInteraction, indication = null) {
-                                            if (artist.mid.isNotBlank()) onOpenQqArtist(artist.mid)
-                                            else vm.showMessage(qqArtistUnsupportedText)
-                                        }
-                                        .pressDim(rowInteraction)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Avatar(artist.picUrl, size = 48)
-                                    TokiText(artist.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontFamily = com.tokimusic.app.ui.theme.fontFamilyForText(artist.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (bothEnabled) SourceBadge(MusicSource.QQ, size = 20)
-                                }
-                            }
-                        }
+                if (home.searchArtists.isEmpty() && home.searchQqArtists.isEmpty()) item { Text(stringResource(R.string.search_no_results), Modifier.padding(16.dp)) }
+                items(home.searchArtists) { artist ->
+                    Surface(onClick = { onOpenArtist(artist.id) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent), headlineContent = { Text(artist.name) },
+                            supportingContent = if(both) ({ Text("NeteaseMusic") }) else null,
+                            leadingContent = { Artwork(artist.picUrl, Modifier.size(52.dp)) })
+                    }
+                }
+                items(home.searchQqArtists) { artist ->
+                    Surface(onClick = { if (artist.mid.isNotBlank()) onOpenQqArtist(artist.mid) else vm.showMessage(unsupportedArtist) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent), headlineContent = { Text(artist.name) },
+                            supportingContent = if(both) ({ Text("QQMusic") }) else null,
+                            leadingContent = { Artwork(artist.picUrl, Modifier.size(52.dp)) })
                     }
                 }
             }
-            else -> {
-                if (searchSource == MusicSource.QQ) {
-                    item {
-                        SearchCard(cardColor) {
-                            SearchHint(stringResource(R.string.search_qq_lyrics_unsupported))
-                            if (neteaseEnabled) {
-                                TextButton(
-                                    onClick = { vm.setSearchSource(MusicSource.NETEASE) },
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                ) {
-                                    TokiText(stringResource(R.string.search_with_source, "NeteaseMusic"))
-                                }
-                            }
-                        }
-                    }
-                } else if (home.searchLyricResults.isEmpty()) {
-                    item { SearchCard(cardColor) { EmptyResultHint() } }
-                } else {
-                    item {
-                        SearchCard(cardColor) {
-                            home.searchLyricResults.forEachIndexed { i, song ->
-                                if (i > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 84.dp, end = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                    )
-                                }
-                                SongRow(
-                                    song,
-                                    horizontalPadding = 16.dp,
-                                    onOpenArtistAt = { resolveArtistTapAt(song, it, onOpenArtist, onOpenQqArtist) },
-                                    onLongPress = { vm.openSongActions(it) },
-                                    showSourceBadge = bothEnabled,
-                                    isCurrent = song.isCurrentOf(playerState.current),
-                                    isPlaying = playerState.isPlaying,
-                                ) { vm.play(home.searchLyricResults, i, lyricSearchContext) }
-                            }
-                        }
-                    }
-                }
+            else -> item {
+                Text(stringResource(R.string.search_qq_lyrics_unsupported), Modifier.padding(16.dp))
+                if (neteaseEnabled) TextButton(onClick = { vm.setSearchSource(MusicSource.NETEASE) }) { Text(stringResource(R.string.search_with_source, "NeteaseMusic")) }
             }
         }
     }

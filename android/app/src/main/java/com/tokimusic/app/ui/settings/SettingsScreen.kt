@@ -89,6 +89,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -290,6 +292,7 @@ fun SettingsPage(
     pad: Boolean,
     active: Boolean,
     initialSection: String? = null,
+    expressiveRoot: Boolean = false,
 ) {
     var sub by remember(initialSection) { mutableStateOf(SettingsSub.entries.firstOrNull { it.name == initialSection }) }
     var showLayoutEditor by remember { mutableStateOf(false) }
@@ -347,7 +350,7 @@ fun SettingsPage(
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-            if (initialSection != null) {
+            if (initialSection != null || expressiveRoot) {
                 androidx.compose.material3.TopAppBar(
                     title = { Text(stringResource(activeSub?.titleRes ?: R.string.settings_my)) },
                     navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.Rounded.Close, stringResource(R.string.common_back)) } },
@@ -426,7 +429,7 @@ fun SettingsPage(
                             onRequestConfirm = { sourceConfirm = it },
                         )
                         SettingsSub.Storage -> storageSection(vm)
-                        SettingsSub.Personalize -> personalizeSection(theme, onTheme) {
+                        SettingsSub.Personalize -> personalizeSection(theme, onTheme, !expressiveRoot) {
                             showLayoutEditor = true
                         }
                         SettingsSub.Playback -> {
@@ -448,7 +451,7 @@ fun SettingsPage(
                 // 滚）时画顶部淡出，停在顶部时不画（0.1.21 的修复不回退）；
                 // 一级页与各二级页都适用。
                 val showTopFade by remember { androidx.compose.runtime.derivedStateOf { listState.canScrollBackward } }
-                if (showTopFade) {
+                if (showTopFade && !expressiveRoot) {
                     Box(
                         Modifier.fillMaxWidth().height(24.dp).align(Alignment.TopCenter).background(
                             Brush.verticalGradient(listOf(pageColor, Color.Transparent)),
@@ -465,7 +468,7 @@ fun SettingsPage(
                 // （0124 第 3 项当时只给一级页）——内容 Box 的 bottom
                 // padding 已去掉，淡出锚点就是屏幕真底边。
                 val showBottomFade by remember { derivedStateOf { listState.canScrollForward } }
-                if (showBottomFade) {
+                if (showBottomFade && !expressiveRoot) {
                     Box(
                         Modifier.fillMaxWidth().height(24.dp).align(Alignment.BottomCenter).background(
                             Brush.verticalGradient(listOf(Color.Transparent, pageColor)),
@@ -856,58 +859,20 @@ private fun SubRow(
     showChevron: Boolean = true,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
-    // 批次 B 第 8 项：入口卡底走面板主题玻璃（模糊 + 封面主题
-    // 色）；选中态（Pad 主从）改 accent 填充 + 成对字色。
-    val sheetGlass = LocalTokiSheetGlass.current
-    val cardShape = detailListRowShape(position)
-    Card(
+    Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-            .then(
-                if (sheetGlass != null && !selected) {
-                    Modifier.tokiSheetButtonGlass(sheetGlass.hazeState, sheetGlass.veilColor, cardShape)
-                } else {
-                    Modifier
-                },
-            ),
-        shape = cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = when {
-                selected -> sheetGlass?.accentColor ?: MaterialTheme.colorScheme.primaryContainer
-                sheetGlass != null -> Color.Transparent
-                else -> MaterialTheme.colorScheme.surfaceContainer
-            },
-            contentColor = when {
-                selected -> sheetGlass?.accentOnColor ?: MaterialTheme.colorScheme.onPrimaryContainer
-                sheetGlass != null -> sheetGlass.contentColor
-                else -> MaterialTheme.colorScheme.onSurface
-            },
-        ),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        shape = MaterialTheme.shapes.large,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = if (icon != null) MineRowIconInset else 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(MineRowIconInset))
-            }
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                TokiText(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) sheetGlass?.accentOnColor ?: MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (badge != null) BetaBadge(Modifier.padding(start = 8.dp))
-            }
-            if (showChevron) Icon(
-                Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = if (selected) sheetGlass?.accentOnColor ?: MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            headlineContent = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            supportingContent = if (badge != null) ({ Text(badge, style = MaterialTheme.typography.labelSmall) }) else null,
+            leadingContent = if (icon != null) ({ Icon(icon, null) }) else null,
+            trailingContent = if (showChevron) ({ Icon(Icons.Rounded.ChevronRight, null) }) else null,
+        )
     }
 }
 
@@ -1143,9 +1108,10 @@ private fun AboutInfoCard(content: @Composable ColumnScope.() -> Unit) {
 private fun androidx.compose.foundation.lazy.LazyListScope.personalizeSection(
     theme: ThemePreferences,
     onTheme: (ThemePreferences) -> Unit,
+    showLegacyLayouts: Boolean = true,
     onOpenPlayerLayouts: () -> Unit,
 ) {
-    item {
+    if (showLegacyLayouts) item {
         SubRow(stringResource(R.string.player_layout_page_title), onClick = onOpenPlayerLayouts,
             position = SegmentPosition.Single)
     }

@@ -35,6 +35,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material.icons.rounded.MoreVert
+import com.tokimusic.app.ui.expressive.Artwork
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -188,12 +196,13 @@ fun ListeningStatsScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            TokiPillGroup(
-                options = Granularity.entries.map { stringResource(it.labelRes) },
-                selectedIndex = Granularity.entries.indexOf(granularity),
-                onSelect = { granularity = Granularity.entries[it]; offset = 0 },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-            )
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+                Granularity.entries.forEachIndexed { index, option ->
+                    SegmentedButton(selected = granularity == option, onClick = { granularity = option; offset = 0 }, shape = SegmentedButtonDefaults.itemShape(index, Granularity.entries.size)) {
+                        Text(stringResource(option.labelRes))
+                    }
+                }
+            }
         }
         item {
             Row(
@@ -203,7 +212,7 @@ fun ListeningStatsScreen(
                 IconButton(onClick = { offset-- }, enabled = true) {
                     Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.stats_prev_period))
                 }
-                TokiText(periodLabel, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(periodLabel, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 IconButton(onClick = { if (offset < 0) offset++ }, enabled = offset < 0) {
                     Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.stats_next_period))
                 }
@@ -216,13 +225,13 @@ fun ListeningStatsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    TokiText(formatLongDuration(totalMs), style = MaterialTheme.typography.headlineLarge)
-                    TokiText(
+                    Text(formatLongDuration(totalMs), style = MaterialTheme.typography.headlineLargeEmphasized)
+                    Text(
                         stringResource(R.string.stats_local_total_label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TokiText(
+                    Text(
                         stringResource(R.string.stats_local_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -275,7 +284,7 @@ fun ListeningStatsScreen(
         item { SectionTitle(stringResource(R.string.stats_top_songs)) }
         if (frequentSongs.isEmpty()) {
             item {
-                TokiText(
+                Text(
                     stringResource(R.string.stats_no_records),
                     Modifier.padding(horizontal = 24.dp),
                     style = MaterialTheme.typography.bodyMedium,
@@ -284,28 +293,29 @@ fun ListeningStatsScreen(
             }
         } else {
             items(frequentSongs) { (song, count) ->
-                com.tokimusic.app.ui.components.SongRow(
-                    song,
-                    trailingText = stringResource(R.string.stats_play_times, count.plays),
-                    onLongPress = { vm.openSongActions(it) },
-                ) {
-                    val songs = frequentSongs.map { it.first }
+                val localKeys by vm.localKeys.collectAsState()
+                val netease by vm.neteaseEnabled.collectAsState()
+                val qq by vm.qqEnabled.collectAsState()
+                val blocked = remember(song, localKeys, netease, qq) { vm.songBlockedLabel(song) }
+                Surface(onClick = {
+                    val songs = frequentSongs.map { it.first }.filter { vm.songBlockedLabel(it) == null }
                     val idx = songs.indexOf(song)
                     if (idx >= 0) vm.play(songs, idx, frequentPlayContext)
+                }, enabled = blocked == null, modifier = Modifier.padding(horizontal = 16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(song.name) },
+                        supportingContent = { Text(blocked ?: song.artistText) },
+                        leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
+                        trailingContent = { Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.stats_play_times, count.plays), style = MaterialTheme.typography.labelSmall)
+                            IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) }
+                        } },
+                    )
                 }
             }
         }
     }
-        Box(
-            Modifier.fillMaxWidth().height(32.dp).align(Alignment.TopCenter).background(
-                Brush.verticalGradient(listOf(tokiPageColor(), Color.Transparent)),
-            ),
-        )
-        Box(
-            Modifier.fillMaxWidth().height(32.dp).align(Alignment.BottomCenter).background(
-                Brush.verticalGradient(listOf(Color.Transparent, tokiPageColor())),
-            ),
-        )
+
     }
 }
 

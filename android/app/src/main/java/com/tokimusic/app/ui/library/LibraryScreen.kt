@@ -41,6 +41,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.rounded.MoreVert
+import com.tokimusic.app.ui.expressive.Artwork
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -865,7 +872,7 @@ private fun LocalLibraryPage(vm: AppViewModel, topPadding: Dp, bottomPadding: Dp
         // 扫描 / SAF 导入链路未动。
         if (permissionDeniedHint && !hasAudioPermission) {
             item {
-                TokiText(
+                Text(
                     stringResource(R.string.library_local_permission_denied),
                     Modifier.padding(horizontal = 24.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -882,41 +889,35 @@ private fun LocalLibraryPage(vm: AppViewModel, topPadding: Dp, bottomPadding: Dp
                         tracksOf(bucket).size,
                     ) { startBucketRead(bucket) }
                     val treePicked = remember(treeVersion, bucket) { vm.localTree(bucket) }
-                    TokiText(
-                        if (treePicked.isNotBlank()) stringResource(R.string.library_download_dir_set) else stringResource(R.string.library_download_dir_unset),
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                pendingTreeBucket = bucket
-                                treeLauncher.launch(null)
-                            }
-                            .padding(horizontal = 24.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    OutlinedButton(
+                        onClick = { pendingTreeBucket = bucket; treeLauncher.launch(null) },
+                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
+                    ) {
+                        Icon(Icons.Rounded.FolderOpen, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (treePicked.isNotBlank()) stringResource(R.string.library_download_dir_set) else stringResource(R.string.library_download_dir_unset))
+                    }
                 }
             }
         }
         if (importing) {
             item {
-                TokiText(
-                    stringResource(R.string.library_reading),
-                    Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.library_reading))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
             }
         }
         report?.let { r ->
             item {
-                TokiText(
+                Text(
                     stringResource(R.string.library_imported, r.imported) + if (r.failures.isNotEmpty()) stringResource(R.string.library_import_failed_suffix, r.failures.size) else "",
                     Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
             items(r.failures) { failure ->
-                TokiText(
+                Text(
                     "${failure.fileName}：${failure.reason}",
                     Modifier.padding(horizontal = 24.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -960,21 +961,27 @@ private fun LocalLibraryPage(vm: AppViewModel, topPadding: Dp, bottomPadding: Dp
                 val allSongs = vm.localTrackSongs()
                 val songIndex = tracks.indexOf(track)
                 val song = allSongs.getOrNull(songIndex) ?: return@itemsIndexed
-                SongRow(
-                    song,
-                    trailingText = track.format.uppercase(),
-                    trailingAction = {
-                        IconButton(onClick = { vm.removeLocalTrack(track) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.library_remove), modifier = Modifier.size(20.dp))
-                        }
+                Surface(
+                    onClick = {
+                        val playableDevice = deviceTracks.mapNotNull { t -> allSongs.getOrNull(tracks.indexOf(t)) }
+                        val idx = playableDevice.indexOf(song)
+                        if (idx >= 0) vm.play(playableDevice, idx, "Device")
                     },
-                    onLongPress = { vm.openSongActions(it) },
-                    isCurrent = song.isCurrentOf(playerState.current),
-                    isPlaying = playerState.isPlaying,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
-                    val playableDevice = deviceTracks.mapNotNull { t -> allSongs.getOrNull(tracks.indexOf(t)) }
-                    val idx = playableDevice.indexOf(song)
-                    if (idx >= 0) vm.play(playableDevice, idx, "Device")
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text(song.artistText) },
+                        leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
+                        trailingContent = { Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(track.format.uppercase(), style = MaterialTheme.typography.labelSmall)
+                            IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) }
+                            IconButton(onClick = { vm.removeLocalTrack(track) }) { Icon(Icons.Rounded.Close, stringResource(R.string.library_remove)) }
+                        } }
+                    )
                 }
             }
         }
@@ -1020,31 +1027,12 @@ private fun LocalBucketImportRow(
         LocalBucket.QQ -> QqBadgeBackground
         LocalBucket.DOWNLOAD -> LocalBadgeBackground
     }
-    val rowInteraction = remember { MutableInteractionSource() }
-    Row(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(interactionSource = rowInteraction, indication = null, onClick = onClick)
-            .pressCard(rowInteraction)
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            TokiText(bucket.displayName(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TokiText(
-                stringResource(R.string.library_imported_tap_scan, importedCount),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp)) {
+        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            headlineContent = { Text(bucket.displayName()) },
+            supportingContent = { Text(stringResource(R.string.library_imported_tap_scan, importedCount)) },
+            leadingContent = { Icon(painterResource(iconRes), null, tint = tint, modifier = Modifier.size(24.dp)) },
+            trailingContent = { Icon(Icons.Rounded.ChevronRight, null) })
     }
 }
 
@@ -1062,42 +1050,12 @@ private fun LocalPlaylistRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
 ) {
-    val rowInteraction = remember { MutableInteractionSource() }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(interactionSource = rowInteraction, indication = null, onClick = onClick)
-            .pressCard(rowInteraction)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(56.dp).clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (coverUrl.isNotBlank()) {
-                AsyncImage(
-                    coverUrl, name,
-                    Modifier.matchParentSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            TokiText(name, style = MaterialTheme.typography.titleMedium, fontFamily = com.tokimusic.app.ui.theme.fontFamilyForText(name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TokiText(
-                stringResource(R.string.common_song_count_with, trackCount, creator),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp)) {
+        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            headlineContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = { Text(stringResource(R.string.common_song_count_with, trackCount, creator)) },
+            leadingContent = { if (coverUrl.isNotBlank()) Artwork(coverUrl, Modifier.size(56.dp)) else Icon(icon, null, Modifier.size(32.dp)) },
+            trailingContent = { Icon(Icons.Rounded.ChevronRight, null) })
     }
 }
 

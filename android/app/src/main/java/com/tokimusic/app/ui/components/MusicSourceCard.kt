@@ -14,6 +14,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,54 +42,18 @@ internal fun MusicSourceCard(
     statusNote: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = LocalTokiSheetGlass.current
-    val shape = MaterialTheme.shapes.extraLarge
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-            .then(if (glass != null) {
-                Modifier.tokiSheetButtonGlass(glass.hazeState, glass.veilColor, shape)
-            } else Modifier),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (glass != null) androidx.compose.ui.graphics.Color.Transparent
-                else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = glass?.contentColor ?: MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                icon?.invoke()
-                Column(Modifier.weight(1f)) {
-                    if (beta) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TokiText(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
-                            BetaBadge()
-                        }
-                    } else {
-                        TokiText(title, style = MaterialTheme.typography.titleMedium)
-                    }
-                    val status = stringResource(if (enabled) R.string.settings_source_enabled else R.string.settings_source_disabled)
-                    TokiText(
-                        if (statusNote == null) status else "$status · $statusNote",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                TokiSwitch(
-                    checked = enabled,
-                    enabled = canToggle,
-                    onCheckedChange = onToggle,
-                    modifier = Modifier.semantics { contentDescription = title },
-                )
-            }
-            content()
-        }
+    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        val status = stringResource(if (enabled) R.string.settings_source_enabled else R.string.settings_source_disabled)
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
+            supportingContent = { Text(listOfNotNull(status, statusNote, if (beta) "beta" else null).joinToString(" · ")) },
+            leadingContent = icon,
+            trailingContent = { Switch(checked = enabled, enabled = canToggle, onCheckedChange = onToggle, modifier = Modifier.semantics { contentDescription = title }) },
+        )
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 

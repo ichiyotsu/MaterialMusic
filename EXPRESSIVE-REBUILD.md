@@ -6,7 +6,7 @@ This branch replaces the launch entry point with a new presentation root. It doe
 - Native Material 3 Expressive Scaffold/top app bar and HorizontalFloatingToolbar with scroll-driven collapse; no fixed bottomBar or old TokiMusicApp root.
 - Native primary Home, Explore, Library; existing real data flows and play commands.
 - Native artwork-led player with album-derived palette, native wavy seek track, play/pause, next/previous, shuffle, repeat, favorite, queue modal, synced lyrics.
-- Player notifications open the new player. Native secondary artist/album/playlist detail, settings landing, native More, lyric controls, onboarding and song action sheets. Search, advanced settings/profile/login forms, downloads, Mix, stats, together-listening have explicit routes to existing functionality. Those retained adapters remain a migration task; no claim that every screen is rewritten.
+- Player notifications open the new player. Native secondary artist/album/playlist detail, settings landing, native More, lyric controls, onboarding and song action sheets. Search results/filter, Mix, stats/level, local import and download status are now native presentations over the original data; advanced account/profile/storage/login and together-listening retain explicit routes to operating functionality. Those retained adapters remain a migration task; no claim that every screen is rewritten.
 
 ## References
 - https://github.com/PixelPlayerHQ/PixelPlayer and https://github.com/PixelPlayerHQ/PixelPlayerOSS (GPL-3.0-or-later): observed official screenshots and public module structure only; no copied code/assets. PixelPlayerOSS is offline/self-hosted-oriented, unlike MaterialMusic's existing account-based sources.

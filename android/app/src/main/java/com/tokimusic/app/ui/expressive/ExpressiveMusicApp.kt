@@ -44,7 +44,6 @@ import com.tokimusic.app.ui.components.LocalPopupBackdrop
 import com.tokimusic.app.ui.components.LocalNativeWordLyricKeys
 import com.tokimusic.app.ui.components.LocalVerifiedDownloadKeys
 import com.tokimusic.app.ui.components.formatDuration
-import com.tokimusic.app.ui.home.MixPlaylistScreen
 import com.tokimusic.app.ui.library.LibraryScreen
 import com.tokimusic.app.ui.library.LibrarySection
 import com.tokimusic.app.ui.library.LevelDetailScreen
@@ -244,7 +243,7 @@ fun ExpressiveMusicApp(
                         is Page.Playlist -> ExpressivePlaylist(vm, dest.id, onTitle = { title = it }, onStatus = { p, count -> downloadStatus = p to count })
                         is Page.Artist -> ExpressiveArtist(vm, dest.id, dest.mid, onTitle = { title = it }, onAlbum = { open(Page.Album(it)) }, onQqAlbum = { open(Page.Album(0L, it)) })
                         is Page.Album -> ExpressiveAlbum(vm, dest.id, dest.mid, onTitle = { title = it }, onArtist = openArtist, onQqArtist = openQqArtist)
-                        Page.Mix -> MixPlaylistScreen(vm, 0.dp, 164.dp, pad = pad, onHeaderVisible = {}, onCoverColors = {}, onScrolledChange = {}, onOpenArtist = openArtist, onOpenQqArtist = openQqArtist)
+                        Page.Mix -> ExpressiveMix(vm, openArtist, openQqArtist)
                         Page.Stats -> ListeningStatsScreen(vm, 0.dp, 164.dp)
                         Page.Level -> LevelDetailScreen(vm, 0.dp, 164.dp)
                         is Page.LibraryDetails -> LibraryScreen(vm, 0.dp, 164.dp, onOpenSettings = { open(Page.Settings) }, onOpenPlaylist = openPlaylist, section = dest.section, onOpenSection = { open(Page.LibraryDetails(it)) }, onCloseSection = back, onOpenListeningStats = { open(Page.Stats) }, onOpenLevelDetail = { open(Page.Level) }, onOpenArtist = openArtist, onOpenAlbum = { open(Page.Album(it)) }, onOpenQqArtist = openQqArtist, pad = pad)

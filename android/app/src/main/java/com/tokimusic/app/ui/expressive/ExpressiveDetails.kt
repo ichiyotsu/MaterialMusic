@@ -23,6 +23,11 @@ import com.tokimusic.app.data.model.*
 import com.tokimusic.app.data.playlistFavoriteKey
 import com.tokimusic.app.data.local.PlaylistDownloadState
 import com.tokimusic.app.ui.AppViewModel
+import com.tokimusic.app.ui.home.FavoriteMixBasis
+import com.tokimusic.app.player.PlayMode
+import com.tokimusic.app.player.nextModeAfterSingleButtonTap
+import com.tokimusic.app.ui.components.formatTotalDurationMs
+import com.tokimusic.app.ui.components.resolveArtistTapAt
 import com.tokimusic.app.ui.components.formatDuration
 import com.tokimusic.app.ui.theme.LocalDarkTheme
 import com.tokimusic.app.ui.theme.rememberCoverColors
@@ -283,6 +288,84 @@ private fun LazyListScope.detailSongRows(vm: AppViewModel, songs: List<Song>, st
                     }
                 },
             )
+        }
+    }
+}
+
+@Composable
+internal fun ExpressiveMix(vm: AppViewModel, onArtist: (Long) -> Unit, onQqArtist: (String) -> Unit) {
+    val home by vm.home.collectAsState()
+    val player by vm.player.state.collectAsState()
+    val playMode by vm.player.playMode.collectAsState()
+    val liked by vm.likedIds.collectAsState()
+    val mix = home.favoriteMix
+    val songs = mix.songs
+    val sourceKey = "mix:liked"
+    val title = stringResource(R.string.home_mix_title)
+    val blocked = rememberPlayable(songs, vm)
+    DetailList {
+        item {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+                Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(48.dp))
+                    Text(title, style = MaterialTheme.typography.displaySmallEmphasized, modifier = Modifier.semantics { heading() })
+                    Text("MaterialMusic", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.playlist_count_duration, songs.size, formatTotalDurationMs(songs.sumOf { it.durationMs })))
+                    if (songs.isNotEmpty()) Text(when(mix.basis) {
+                        FavoriteMixBasis.Genre -> stringResource(R.string.home_mix_genre_basis, mix.genre.orEmpty())
+                        FavoriteMixBasis.Artist -> stringResource(R.string.home_mix_artist_basis)
+                        FavoriteMixBasis.Track -> stringResource(R.string.home_mix_track_basis)
+                    })
+                }
+            }
+        }
+        item {
+            val active = player.sourceKey == sourceKey && player.queue.isNotEmpty()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { if(active) vm.player.toggle() else { vm.player.setPlayMode(PlayMode.Sequential); vm.play(blocked.playable, 0, title, sourceKey) } },
+                    enabled = blocked.playable.isNotEmpty(), modifier = Modifier.weight(1f)) {
+                    Icon(if(active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null)
+                    Text(stringResource(if(active && player.isPlaying) R.string.common_pause else R.string.common_play_all))
+                }
+                FilledTonalIconButton(onClick = { vm.player.setPlayMode(nextModeAfterSingleButtonTap(playMode)) }, enabled = blocked.playable.isNotEmpty()) {
+                    Icon(when(playMode) {
+                        PlayMode.Shuffle -> Icons.Rounded.Shuffle
+                        PlayMode.RepeatOne -> Icons.Rounded.RepeatOne
+                        PlayMode.RepeatAll -> Icons.Rounded.Repeat
+                        PlayMode.Reverse -> Icons.Rounded.SwapVert
+                        else -> Icons.Rounded.QueueMusic
+                    }, playMode.name)
+                }
+            }
+        }
+        if (songs.isEmpty()) item { Text(stringResource(R.string.common_no_songs)) }
+        items(songs) { song ->
+            val disabled = blocked.blocked[song.source to song.id]
+            Surface(onClick = { val i = blocked.playable.indexOf(song); if (i >= 0) vm.play(blocked.playable, i, title, sourceKey) },
+                enabled = disabled == null, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = { Text(disabled ?: song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
+                    trailingContent = { Row(verticalAlignment = Alignment.CenterVertically) {
+                        FilledTonalIconToggleButton(song.id in liked, { vm.toggleLike(song.id) }) {
+                            Icon(if(song.id in liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, stringResource(R.string.player_favorite))
+                        }
+                        var menu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) }
+                            DropdownMenu(menu, { menu = false }) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.sheet_add)) }, onClick = { menu = false; vm.openAddSongToPlaylist(song) })
+                                song.artists.forEachIndexed { i, artist ->
+                                    DropdownMenuItem(text = { Text(artist.name) }, onClick = { menu = false; resolveArtistTapAt(song, i, onArtist, onQqArtist) })
+                                }
+                                DropdownMenuItem(text = { Text(stringResource(R.string.player_more)) }, onClick = { menu = false; vm.openSongActions(song) })
+                            }
+                        }
+                    } },
+                )
+            }
         }
     }
 }

@@ -30,10 +30,14 @@ The app pins AndroidX Material3 1.5.0-beta02; prefer its resolved signatures and
 | Lyrics | current line highlight, translation/romanization, word timing + offset and native seek, app settings honored | native; manual TalkBack, high font size, offset/seek accuracy pending |
 | Song actions / More | native ModalBottomSheet, native ListItems and switches; actual favorite/add/remove/download/album info callbacks | native; verify long lists, disabled source and nested actions on device |
 | Artist / album / playlist | native detail list and palette, album grid, real data/blocked source guard/play, follow confirmation, download status | native; account-source operations, downloading, scrolling need testing |
-| Settings landing | native TopAppBar, grouped tonal ListItems, native routes; about brand retained | native landing; advanced source/account/profile/permissions/storage/general forms still adapters |
-| Search | official ExpandedFullScreenSearchBar, InputField, native results/history; source/filter integration retained | native overlay; result-section and wide/docked behavior remain |
+| Settings landing | native TopAppBar, grouped tonal ListItems, native routes; about brand retained | native landing, native profile top bar, source ListItem/Switch, native account forms/buttons preserved; some legacy advanced settings layout and login WebView remain |
+| Search | official ExpandedFullScreenSearchBar, InputField, native results/history; source/filter integration retained | native overlay and results for all four filters; wide/docked behavior and logged-in QA remain |
 | Onboarding | native step progress, Switch and Button, semantic heading, safe insets; source and appearance callbacks preserved | native; test first install/skip and large fonts |
-| Mix detail, stats/level, local import/download status, together listening | actual existing screens via explicit adapters | not yet rewritten; preserve function until next phase |
+| Mix | native tonal hero, Button, FilledTonalIconToggleButton, ListItem, DropdownMenu; actual play mode, favorite and artist routing | native, provider regression pending |
+| Stats and level | SegmentedButton, native time/account totals, ListItem, LinearWavyProgressIndicator; retain real line-chart/Treemap data visualization drawing | native navigation, rows and level; chart canvas retained for data visualization, screen-reader alternate data review pending |
+| Offline import/download status | native import and folder controls, progress, ListItem song rows; native ModalBottomSheet; actual MediaStore/SAF permission and import state preserved | native primary presentation; verify permissions, failures and actual file playback |
+| Together listening | actual existing panel reached via native player More | adapter remains; retain actual account invitations and session flows |
+| Advanced settings and login | actual source/provider sign-ins, native buttons and switches, source and profile entry layouts, native top bar; no obsolete layout editor in expressive root | legacy advanced account, storage, profile editing and WebView flows remain partly adapted; do not claim full migration |
 
 ## Verification gates
 - Unit test + Debug build and actual MainActivity entrypoint check. No release from this branch.

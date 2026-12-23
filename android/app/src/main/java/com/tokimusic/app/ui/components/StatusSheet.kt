@@ -77,6 +77,7 @@ internal fun TokiStatusSheet(
 }
 
 /** Observe the actual download job, whether the sheet was opened before or after completion. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlaylistDownloadStatusSheet(
     vm: AppViewModel,
@@ -97,12 +98,10 @@ internal fun PlaylistDownloadStatusSheet(
     val done = progress?.done ?: result?.done ?: 0
     val total = progress?.total ?: result?.total ?: trackCount
     val failed = progress?.failed ?: result?.failed ?: 0
-    TokiStatusSheet(
-        icon = Icons.Rounded.Download,
-        title = stringResource(R.string.detail_download_status),
-        subtitle = playlist.name,
-        onDismiss = onDismiss,
-    ) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.Text(stringResource(R.string.detail_download_status), style = MaterialTheme.typography.headlineSmall)
+            androidx.compose.material3.Text(playlist.name, style = MaterialTheme.typography.bodyLarge)
         if (downloading) {
             val progressModifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
             if (total > 0) {
@@ -114,7 +113,7 @@ internal fun PlaylistDownloadStatusSheet(
                 LinearProgressIndicator(modifier = progressModifier)
             }
         }
-        TokiText(
+        androidx.compose.material3.Text(
             when {
                 downloading -> stringResource(R.string.playlist_downloading, done, total)
                 failed > 0 -> stringResource(R.string.detail_download_partial, done, total, failed)
@@ -124,11 +123,13 @@ internal fun PlaylistDownloadStatusSheet(
             style = MaterialTheme.typography.bodyMedium,
         )
         if (downloading && failed > 0) {
-            TokiText(
+            androidx.compose.material3.Text(
                 stringResource(R.string.detail_download_failed_count, failed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+            FilledTonalButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { androidx.compose.material3.Text(stringResource(R.string.settings_close)) }
         }
     }
 }

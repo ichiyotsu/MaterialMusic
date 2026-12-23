@@ -30,7 +30,7 @@ internal fun ExpressiveSettings(vm: AppViewModel, theme: ThemePreferences, onThe
     if (selected != null) {
         // Existing account/source/profile and storage forms remain fully operational,
         // but are now reached through an independent native landing and native top bar.
-        SettingsPage(vm, theme, onTheme, onClose = { details = null }, pad = pad, active = true, initialSection = selected.takeUnless { it == "Profile" })
+        SettingsPage(vm, theme, onTheme, onClose = { details = null }, pad = pad, active = true, initialSection = selected.takeUnless { it == "Profile" }, expressiveRoot = true)
         return
     }
     BackHandler(onBack = close)

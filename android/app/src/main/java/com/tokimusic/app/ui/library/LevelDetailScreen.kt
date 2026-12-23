@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.tokimusic.app.ui.library
 
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -95,10 +97,10 @@ fun LevelDetailScreen(
     ) {
         item {
             // 大字号当前等级。
-            TokiText(
+            Text(
                 if (snapshot.isMaxLevel) stringResource(R.string.level_max_suffix, snapshot.level) else "Lv.${snapshot.level}",
                 Modifier.padding(horizontal = 24.dp),
-                style = MaterialTheme.typography.displayMedium,
+                style = MaterialTheme.typography.displayMediumEmphasized,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -108,33 +110,17 @@ fun LevelDetailScreen(
                 // 当前总积分数值标签跟随填充占比（0125 第 4 项）：中心
                 // 锚在填充前缘、随占比左右移动，两端带 6dp 留白钳制
                 // （不出条、不贴边）；实色底衬保证可读。
-                LevelStyleProgressTrack(fraction = { snapshot.progress }) {
-                    val density = LocalDensity.current
-                    val barWidthPx = with(density) { maxWidth.roundToPx() }
-                    val labelInsetPx = with(density) { 6.dp.roundToPx() }
-                    var labelWidthPx by remember { mutableStateOf(0) }
-                    LevelStyleProgressBadge(
-                        formatPointCount(snapshot.totalPoints),
-                        Modifier.align(Alignment.CenterStart)
-                            .alpha(if (labelWidthPx > 0) 1f else 0f)
-                            .offset {
-                                IntOffset(
-                                    levelProgressLabelOffsetPx(barWidthPx, labelWidthPx, snapshot.progress, labelInsetPx),
-                                    0,
-                                )
-                            }
-                            .onSizeChanged { labelWidthPx = it.width },
-                    )
-                }
+                Text(formatPointCount(snapshot.totalPoints), style = MaterialTheme.typography.headlineMediumEmphasized)
+                LinearWavyProgressIndicator(progress = { snapshot.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    TokiText(
+                    Text(
                         formatPointCount(snapshot.levelFloor),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.weight(1f))
-                    TokiText(
+                    Text(
                         if (snapshot.isMaxLevel) stringResource(R.string.level_max) else formatPointCount(snapshot.nextLevelFloor ?: snapshot.levelFloor),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -144,9 +130,9 @@ fun LevelDetailScreen(
         }
         item {
             Column(Modifier.padding(horizontal = 24.dp)) {
-                TokiText(stringResource(R.string.level_requirements), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.level_requirements), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                TokiText(
+                Text(
                     stringResource(R.string.level_today_total, snapshot.todayPoints, snapshot.dailyCap),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -159,19 +145,19 @@ fun LevelDetailScreen(
                 Column(Modifier.padding(horizontal = 24.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            TokiText(row.title, style = MaterialTheme.typography.titleMedium)
-                            TokiText(
+                            Text(row.title, style = MaterialTheme.typography.titleMedium)
+                            Text(
                                 row.description,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TokiText(row.progressText, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        Text(row.progressText, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { row.fraction },
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
