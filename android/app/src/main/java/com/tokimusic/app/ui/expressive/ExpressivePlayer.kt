@@ -171,9 +171,11 @@ private fun WavySeek(vm: AppViewModel, state: PlayerState, reduceMotion: Boolean
     val duration = state.durationMs.coerceAtLeast(1)
     var seeking by remember(state.current?.id) { mutableStateOf<Float?>(null) }
     val progress = seeking ?: (state.positionMs.toFloat() / duration).coerceIn(0f, 1f)
+    val sliderState = rememberSliderState(value = progress)
+    LaunchedEffect(progress) { if (sliderState.value != progress) sliderState.value = progress }
     Slider(
-        value = progress,
-        onValueChange = { seeking = it },
+        state = sliderState,
+        onValueChange = { sliderState.value = it; seeking = it },
         onValueChangeFinished = { seeking?.let { vm.player.seekTo((it * duration).toLong()) }; seeking = null },
         enabled = state.durationMs > 0,
         modifier = Modifier.fillMaxWidth(),
