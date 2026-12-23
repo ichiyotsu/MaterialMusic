@@ -558,4 +558,12 @@
     <string name="material_replay_queue">重新播放佇列</string>
     <string name="material_full_daily">查看完整每日推薦</string>
     <string name="material_recent_playback">最近播放</string>
+    <string name="material_settings_title">設定</string>
+    <string name="material_settings_search">搜尋設定…</string>
+    <string name="material_sort_title">依名稱排序</string>
+    <string name="material_grid">格狀檢視</string>
+    <string name="material_list">清單檢視</string>
+    <string name="material_personalized">個人化合輯</string>
+    <string name="material_starts_with">起始曲目</string>
+    <string name="material_your_mix">你的\nMix</string>
 </resources>

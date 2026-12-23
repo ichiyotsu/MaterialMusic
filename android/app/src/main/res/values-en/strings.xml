@@ -616,4 +616,12 @@
     <string name="material_replay_queue">Replay queue</string>
     <string name="material_full_daily">View full daily playlist</string>
     <string name="material_recent_playback">Recently played</string>
+    <string name="material_settings_title">Settings</string>
+    <string name="material_settings_search">Search settings…</string>
+    <string name="material_sort_title">Sort by title</string>
+    <string name="material_grid">Grid view</string>
+    <string name="material_list">List view</string>
+    <string name="material_personalized">Personalized playlists</string>
+    <string name="material_starts_with">Starts with</string>
+    <string name="material_your_mix">Your\nMix</string>
 </resources>

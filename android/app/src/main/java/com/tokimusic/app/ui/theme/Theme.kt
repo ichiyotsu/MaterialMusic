@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -101,6 +102,7 @@ fun TokiMusicTheme(
     lightMode: Boolean = false,
     accentArgb: Int? = null,
     dynamicColor: Boolean = false,
+    expressivePalette: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // 深色默认；lightMode 时整套换浅色方案（LocalDarkTheme 供 Glass.kt
@@ -109,13 +111,20 @@ fun TokiMusicTheme(
     // Touch the capability object before any Haze node is created.
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val colorScheme = remember(dark, accentArgb, dynamicColor, context, configuration) {
+    val colorScheme = remember(dark, accentArgb, dynamicColor, expressivePalette, context, configuration) {
         val defaults = if (dark) darkColorScheme() else lightColorScheme()
-        when {
+        val resolved = when {
             dynamicColor -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             accentArgb != null -> defaults.withSeedAccent(accentArgb, dark)
+            expressivePalette -> defaults.withSeedAccent(0xff77d5a0.toInt(), dark)
             else -> defaults
         }
+        if (expressivePalette && dark) resolved.copy(
+            background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xff111315), surfaceContainer = Color(0xff16181b),
+            surfaceContainerHigh = Color(0xff1d2023), surfaceContainerHighest = Color(0xff272a2d),
+            onBackground = Color(0xffe4e7e4), onSurface = Color(0xffe4e7e4), onSurfaceVariant = Color(0xffb9c1bd),
+        ) else resolved
     }
     // MaterialExpressiveTheme does not provide LocalContentColor: bare Text()
     // would default to black and vanish on dark backgrounds. Provide the

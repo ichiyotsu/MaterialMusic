@@ -620,4 +620,12 @@
     <string name="material_replay_queue">重新播放队列</string>
     <string name="material_full_daily">查看完整每日推荐</string>
     <string name="material_recent_playback">最近播放</string>
+    <string name="material_settings_title">设置</string>
+    <string name="material_settings_search">搜索设置…</string>
+    <string name="material_sort_title">按名称排序</string>
+    <string name="material_grid">网格视图</string>
+    <string name="material_list">列表视图</string>
+    <string name="material_personalized">个性化合辑</string>
+    <string name="material_starts_with">起始曲目</string>
+    <string name="material_your_mix">你的\nMix</string>
 </resources>

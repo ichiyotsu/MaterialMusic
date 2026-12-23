@@ -609,4 +609,12 @@
     <string name="material_replay_queue">キューを再生</string>
     <string name="material_full_daily">毎日のおすすめをすべて表示</string>
     <string name="material_recent_playback">最近再生した曲</string>
+    <string name="material_settings_title">設定</string>
+    <string name="material_settings_search">設定を検索…</string>
+    <string name="material_sort_title">曲名で並べ替え</string>
+    <string name="material_grid">グリッド表示</string>
+    <string name="material_list">リスト表示</string>
+    <string name="material_personalized">おすすめプレイリスト</string>
+    <string name="material_starts_with">最初の曲</string>
+    <string name="material_your_mix">あなたの\nMix</string>
 </resources>

@@ -2,6 +2,12 @@
 package com.tokimusic.app.ui.expressive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -39,9 +45,9 @@ internal fun DiscoveryHome(vm: AppViewModel, openPlaylist: (Long) -> Unit, openM
     val hour = LocalTime.now().hour
     val greeting = when(hour) { in 5..11 -> R.string.material_good_morning; in 12..17 -> R.string.material_good_afternoon; else -> R.string.material_good_evening }
     val quick = (home.favoriteMix.songs + home.daily + home.qqDaily + mine.recent + home.localSongs).distinctBy { it.source to it.id }
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 182.dp), verticalArrangement = Arrangement.spacedBy(34.dp)) {
         item {
-            Text(stringResource(greeting) + if(displayName.isNotBlank()) ", $displayName!" else "!", style = MaterialTheme.typography.headlineLargeEmphasized, modifier = Modifier.semantics { heading() })
+            Text(stringResource(greeting) + if(displayName.isNotBlank()) ", $displayName!" else "!", style = MaterialTheme.typography.displaySmallEmphasized, modifier = Modifier.semantics { heading() })
         }
         if (quick.isNotEmpty()) {
             item {
@@ -52,22 +58,21 @@ internal fun DiscoveryHome(vm: AppViewModel, openPlaylist: (Long) -> Unit, openM
         if (home.favoriteMix.songs.isNotEmpty()) item {
             val mix = home.favoriteMix.songs
             val playable = rememberPlayable(mix, vm).playable
-            ExpressiveArtworkTheme(mix.first().id, mix.first().picUrl) {
-                Card(onClick = openMix, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), shape = MaterialTheme.shapes.extraLarge) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.home_mix_title), style = MaterialTheme.typography.displayMediumEmphasized)
-                                Text(stringResource(R.string.common_song_count, mix.size), style = MaterialTheme.typography.titleMedium)
-                            }
-                            if (playable.isNotEmpty()) LargeFloatingActionButton(onClick = { if(playable.isNotEmpty()) vm.play(playable.shuffled(), 0) }, containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
-                                Icon(Icons.Rounded.Shuffle, stringResource(R.string.player_mode_shuffle), Modifier.size(36.dp))
-                            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).clickable(onClick = openMix)) {
+                        Text(stringResource(R.string.material_your_mix), style = MaterialTheme.typography.displayLargeEmphasized)
+                        Text(stringResource(R.string.common_song_count, mix.size), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    FilledTonalIconButton(onClick = { if(playable.isNotEmpty()) vm.play(playable.shuffled(), 0) }, enabled = playable.isNotEmpty(), modifier = Modifier.size(96.dp)) {
+                        Icon(Icons.Rounded.Shuffle, stringResource(R.string.player_mode_shuffle), Modifier.size(42.dp))
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(228.dp).clickable(onClick = openMix), contentAlignment = Alignment.Center) {
+                    mix.take(3).reversed().forEachIndexed { index, song ->
+                        Surface(Modifier.width(166.dp).height(200.dp).offset(x = ((index-1)*38).dp).rotate((index-1)*-23f), shape = RoundedCornerShape(84.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Artwork(song.picUrl, Modifier.fillMaxSize())
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            mix.take(3).forEach { Artwork(it.picUrl, Modifier.weight(1f).aspectRatio(1f)) }
-                        }
-                        TextButton(onClick = openMix) { Text(stringResource(R.string.home_mix_title)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) }
                     }
                 }
             }
@@ -113,16 +118,21 @@ internal fun DiscoveryExplore(vm: AppViewModel, openPlaylist: (Long) -> Unit, on
     var category by rememberSaveable { mutableStateOf("") }
     val picks = allSongs.filter { category.isBlank() || it.genre.equals(category, true) }
     val playlists = (home.playlists + home.qqPlaylists).distinctBy { it.source to it.id }
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 182.dp), verticalArrangement = Arrangement.spacedBy(30.dp)) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilterChip(category.isBlank(), { category = "" }, { Text(stringResource(R.string.material_all)) }) }
-                items(genres) { genre -> FilterChip(category == genre, { category = genre }, { Text(genre) }) }
+                item { CategoryPill(stringResource(R.string.material_all), category.isBlank()) { category = "" } }
+                items(genres) { genre -> CategoryPill(genre, category == genre) { category = genre } }
             }
         }
         if (picks.isNotEmpty()) {
             item { DiscoveryHeading(stringResource(R.string.material_quick_picks)); SongCards(picks, vm) }
-            item { DiscoveryHeading(stringResource(R.string.material_speed_dial)); SpeedDialCards(picks, vm) }
+            val categorized = if (category.isBlank()) playlists else playlists.filter { it.name.contains(category, true) || it.description.contains(category, true) }
+            if(categorized.isNotEmpty()) item {
+                DiscoveryHeading(stringResource(R.string.material_personalized))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(categorized) { PlaylistVisualCard(it, openPlaylist, titleBand = true) } }
+            }
+            if(category.isBlank()) item { DiscoveryHeading(stringResource(R.string.material_speed_dial)); SpeedDialCards(picks, vm) }
         }
         if (category.isBlank()) {
             if (home.favoriteMix.songs.isNotEmpty()) item {
@@ -155,7 +165,7 @@ internal fun DiscoveryExplore(vm: AppViewModel, openPlaylist: (Long) -> Unit, on
 @Composable
 private fun DiscoveryHeading(label: String, open: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMediumEmphasized)
+        Text(label, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineLargeEmphasized)
         if(open != null) FilledTonalIconButton(onClick = open) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, label) }
     }
 }
@@ -164,21 +174,21 @@ private fun DiscoveryHeading(label: String, open: (() -> Unit)? = null) {
 private fun SongCards(songs: List<Song>, vm: AppViewModel) {
     val playable = rememberPlayable(songs, vm)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val width = (maxWidth * 0.47f).coerceIn(152.dp, 228.dp)
+        val width = (maxWidth * 0.46f).coerceIn(146.dp, 236.dp)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(songs.take(12)) { song ->
                 ExpressiveArtworkTheme(song.id, song.picUrl) {
                     val index = playable.playable.indexOf(song)
                     val play: () -> Unit = { if(index >= 0) vm.play(playable.playable, index) }
-                    Card(onClick = play, enabled = index >= 0, modifier = Modifier.width(width), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Artwork(song.picUrl, Modifier.fillMaxWidth().aspectRatio(1f))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                    Card(onClick = play, enabled = index >= 0, modifier = Modifier.width(width), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                        Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Surface(shape = RoundedCornerShape(19.dp)) { Artwork(song.picUrl, Modifier.fillMaxWidth().aspectRatio(1f)) }
+                            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f).padding(start = 4.dp)) {
                                     Text(song.name, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text(song.artistText, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                FilledIconButton(onClick = play, enabled = index >= 0) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.common_play)) }
+                                FilledIconButton(onClick = play, enabled = index >= 0, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.common_play), Modifier.size(26.dp)) }
                             }
                         }
                     }
@@ -228,10 +238,15 @@ private fun SpeedDialCards(songs: List<Song>, vm: AppViewModel) {
 }
 
 @Composable
-private fun PlaylistVisualCard(pl: Playlist, open: (Long) -> Unit) {
+private fun PlaylistVisualCard(pl: Playlist, open: (Long) -> Unit, titleBand: Boolean = false) {
     ExpressiveArtworkTheme(pl.id, pl.coverUrl) {
         Card(onClick = { open(pl.id) }, modifier = Modifier.width(164.dp), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Artwork(pl.coverUrl, Modifier.fillMaxWidth().aspectRatio(1f))
+            Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                Artwork(pl.coverUrl, Modifier.fillMaxSize())
+                if(titleBand) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.primaryContainer))).padding(horizontal = 9.dp, vertical = 12.dp)) {
+                    Text(pl.name, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+            }
             Text(pl.name, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(pl.creatorName.ifBlank { stringResource(R.string.common_song_count, pl.trackCount) }, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
         }
@@ -260,25 +275,28 @@ private fun DailyCard(tracks: List<Song>, vm: AppViewModel, id: Long, open: (Lon
     val playable = rememberPlayable(tracks, vm)
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))).padding(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.home_daily), style = MaterialTheme.typography.headlineMediumEmphasized)
                     Text(if(id == -1L) "NeteaseMusic" else "QQMusic")
                 }
-                Artwork(tracks.first().picUrl, Modifier.size(64.dp))
+                Surface(Modifier.size(62.dp).rotate(-9f), shape = RoundedCornerShape(23.dp)) { Artwork(tracks.first().picUrl, Modifier.fillMaxSize()) }
             }
         }
         tracks.take(3).forEach { song ->
             val index = playable.playable.indexOf(song)
+            Surface(onClick = { if(index >= 0) vm.play(playable.playable,index) }, enabled = index >= 0, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             ListItem(
-                headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.heightIn(min = 66.dp),
+                headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLargeEmphasized) },
                 supportingContent = { Text(song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingContent = { Artwork(song.picUrl, Modifier.size(48.dp)) },
                 trailingContent = { Row { IconButton(onClick = { if(index >= 0) vm.play(playable.playable, index) }, enabled = index >= 0) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.common_play)) }; IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) } } },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
+            }
         }
-        TextButton(onClick = { open(id) }, modifier = Modifier.padding(10.dp)) { Text(stringResource(R.string.material_full_daily)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) }
+        TextButton(onClick = { open(id) }, modifier = Modifier.fillMaxWidth().padding(10.dp)) { Text(stringResource(R.string.material_full_daily), Modifier.weight(1f), style = MaterialTheme.typography.titleMediumEmphasized); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) }
     }
 }
 
@@ -286,26 +304,46 @@ private fun DailyCard(tracks: List<Song>, vm: AppViewModel, id: Long, open: (Lon
 private fun QueueHistoryCard(entry: QueueHistoryEntry, vm: AppViewModel) {
     val first = entry.songs.firstOrNull() ?: return
     val canReplay = rememberPlayable(entry.songs, vm).playable.isNotEmpty()
-    Card(modifier = Modifier.width(278.dp), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(modifier = Modifier.width(296.dp), shape = RoundedCornerShape(30.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Surface(Modifier.weight(1f).aspectRatio(1f), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.Bottom) {
-                        Text(entry.songs.size.toString(), style = MaterialTheme.typography.displaySmallEmphasized)
-                        Text(stringResource(R.string.common_song_count, entry.songs.size), style = MaterialTheme.typography.labelSmall)
+                        Icon(Icons.Rounded.QueueMusic, null, Modifier.size(28.dp))
+                        Spacer(Modifier.weight(1f))
+                        Text(entry.songs.size.toString(), style = MaterialTheme.typography.displayMediumEmphasized)
+                        Text(stringResource(R.string.common_song_count, entry.songs.size), style = MaterialTheme.typography.titleSmallEmphasized)
                     }
                 }
-                Artwork(first.picUrl, Modifier.weight(1f).aspectRatio(1f))
+                Surface(Modifier.weight(1f).aspectRatio(1f), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Box(contentAlignment = Alignment.Center) {
+                        entry.songs.take(3).reversed().forEachIndexed { i, song ->
+                            Surface(Modifier.size(72.dp).rotate((i-1)*-14f).offset(x = ((i-1)*4).dp), shape = RoundedCornerShape(16.dp)) { Artwork(song.picUrl, Modifier.fillMaxSize()) }
+                        }
+                    }
+                }
             }
+            Text(stringResource(R.string.material_starts_with), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(first.name, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(first.artistText, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").format(Instant.ofEpochMilli(entry.recordedAt).atZone(ZoneId.systemDefault())), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { vm.replayQueueHistory(entry) }, enabled = canReplay, modifier = Modifier.weight(1f)) {
+                Button(onClick = { vm.replayQueueHistory(entry) }, enabled = canReplay, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.PlayArrow, null); Text(stringResource(R.string.material_replay_queue))
                 }
                 FilledTonalIconButton(onClick = { vm.removeQueueHistory(entry) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.sheet_delete)) }
             }
         }
     }
+}
+
+@Composable
+private fun CategoryPill(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected, onClick = onClick, label = { Text(label, style = MaterialTheme.typography.titleSmallEmphasized) },
+        shape = CircleShape, modifier = Modifier.height(45.dp),
+        colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
+        border = null,
+    )
 }

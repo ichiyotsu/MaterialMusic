@@ -34,7 +34,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   visual-smoke:
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'expressive-rebuild'
+    if: github.ref_name == 'expressive-rebuild' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[visual]'))
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -58,13 +58,13 @@ jobs:
           sdkmanager --channel=3 "platform-tools" "emulator" "system-images;android-37.0;google_apis;x86_64"
           avdmanager list device -c > /tmp/avd-device-list.txt
           cat /tmp/avd-device-list.txt | grep -i pixel | tail -15
-          if grep -Fxq 'pixel_10' /tmp/avd-device-list.txt; then
-            echo "no" | avdmanager create avd --force -n expressive_pixel10 -k "system-images;android-37.0;google_apis;x86_64" -d pixel_10
+          if grep -Fxq 'pixel_8_pro' /tmp/avd-device-list.txt; then
+            echo "no" | avdmanager create avd --force -n expressive_pixel8pro -k "system-images;android-37.0;google_apis;x86_64" -d pixel_8_pro
           else
-            echo "Pixel 10 hardware profile is unavailable; aborting rather than mislabeling a screenshot."
+            echo "Pixel 8 Pro hardware profile is unavailable; aborting rather than mislabeling a screenshot."
             exit 1
           fi
-          nohup "$ANDROID_HOME/emulator/emulator" -avd expressive_pixel10 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/expressive-avd.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd expressive_pixel8pro -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/expressive-avd.log 2>&1 &
           timeout 180 adb wait-for-device
           for i in $(seq 1 90); do
             if test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1; then break; fi
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: expressive-pixel10-smoke-evidence
+          name: expressive-android17-pixel8pro-smoke-evidence
           path: |
             smoke-evidence/*.png
             smoke-evidence/*.xml

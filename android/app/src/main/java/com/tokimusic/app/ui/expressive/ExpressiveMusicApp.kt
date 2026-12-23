@@ -13,6 +13,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -118,10 +123,12 @@ fun ExpressiveMusicApp(
     val config = LocalConfiguration.current
     val pad = isPadLayout(config.screenWidthDp.toFloat(), config.screenHeightDp.toFloat(), config.smallestScreenWidthDp.toFloat())
     val reduceMotion = theme.reduceMotion || rememberSystemReduceMotion()
-    TokiMusicTheme(reduceMotion, theme.lightMode, theme.accentArgb, theme.dynamicColor) {
+    TokiMusicTheme(reduceMotion, theme.lightMode, theme.accentArgb, theme.dynamicColor, expressivePalette = true) {
         var area by rememberSaveable { mutableStateOf(MainArea.Home) }
+        var librarySection by rememberSaveable { mutableStateOf(LibrarySection.Songs) }
         val stack = remember { mutableStateListOf<Page>().apply { if (openPlayerInitially) add(Page.Player) } }
         val page = stack.lastOrNull()
+        var settingsInitial by rememberSaveable { mutableStateOf<String?>(null) }
         var searching by rememberSaveable { mutableStateOf(false) }
         var expanded by rememberSaveable { mutableStateOf(true) }
         val open: (Page) -> Unit = { next -> searching = false; if (stack.lastOrNull() != next) stack.add(next) }
@@ -150,12 +157,16 @@ fun ExpressiveMusicApp(
             LocalVerifiedDownloadKeys provides verifiedDownloadKeys,
         ) {
         when (page) {
-            Page.Settings -> ExpressiveSettings(vm, theme, onTheme, back, pad)
+            Page.Settings -> ExpressiveSettings(vm, theme, onTheme, close = { settingsInitial = null; back() }, pad = pad, onPlayer = { open(Page.Player) }, initialDestination = settingsInitial)
             Page.Player -> ExpressivePlayer(vm, back, openArtist, openQqArtist, onAlbum = openAlbum, pad = pad, reduceMotion = reduceMotion)
             else -> Scaffold(
                 // Native app bar, and a truly floating toolbar. There is no bottomBar slot or fixed navigation band.
                 topBar = {
-                    TopAppBar(
+                    if (page == null) when(area) {
+                        MainArea.Home -> ExpressiveHomeHeader(onSources = { settingsInitial = "Sources"; open(Page.Settings) }, onStats = { open(Page.Stats) }, onSettings = { open(Page.Settings) })
+                        MainArea.Explore -> ExpressiveExploreHeader(onMix = { open(Page.Mix) }, onSettings = { open(Page.Settings) })
+                        MainArea.Library -> ExpressiveLibraryHeader(librarySection, { librarySection = it }, onMix = { open(Page.Mix) }, onLocal = { open(Page.LibraryDetails(LibrarySection.Local)) }, onSettings = { open(Page.Settings) })
+                    } else TopAppBar(
                         title = { Text(
                             if (page == null) (if (area == MainArea.Home) "MaterialMusic" else stringResource(area.label)) else title.ifBlank {
                                 when (page) {
@@ -192,40 +203,27 @@ fun ExpressiveMusicApp(
                 floatingActionButtonPosition = FabPosition.Center,
                 floatingActionButton = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // The mini player is a real floating card, hidden when browsing content.
-                        AnimatedVisibility(visible = expanded && state.current != null, enter = if (reduceMotion) EnterTransition.None else fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()), exit = if (reduceMotion) ExitTransition.None else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) {
-                            state.current?.let { song ->
-                                ExpressiveArtworkTheme(song.id, song.picUrl) {
-                                    Surface(onClick = { open(Page.Player) }, shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
-                                        Row(Modifier.widthIn(max = 420.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Artwork(song.picUrl, Modifier.size(44.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Column(Modifier.weight(1f, fill = false).widthIn(max = 160.dp)) {
-                                                Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmallEmphasized)
-                                                Text(song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-                                            }
-                                            IconButton(onClick = { vm.player.previous() }) { Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.player_prev)) }
-                                            FilledIconButton(onClick = { vm.player.toggle() }) {
-                                                Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (state.isPlaying) R.string.common_pause else R.string.common_play))
-                                            }
-                                            IconButton(onClick = { vm.player.next() }) { Icon(Icons.Rounded.SkipNext, stringResource(R.string.player_next)) }
+                        ExpressiveMiniPlayer(vm, onOpen = { open(Page.Player) })
+                        if (page == null) {
+                            Row(Modifier.fillMaxWidth(.94f).widthIn(max = 480.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (expanded) HorizontalFloatingToolbar(
+                                    expanded = expanded,
+                                    modifier = Modifier.weight(1f),
+                                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                                        toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        toolbarContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                ) {
+                                    MainArea.entries.forEach { item ->
+                                        val icon = when(item) { MainArea.Home -> Icons.Rounded.Home; MainArea.Explore -> Icons.Rounded.Explore; MainArea.Library -> Icons.Rounded.LibraryMusic }
+                                        FilledTonalIconToggleButton(checked = area == item, onCheckedChange = { switch(item) }, modifier = Modifier.weight(1f).height(54.dp), shapes = IconButtonDefaults.toggleableShapes()) {
+                                            Icon(icon, stringResource(item.label), Modifier.size(27.dp))
                                         }
                                     }
                                 }
-                            }
-                        }
-                        HorizontalFloatingToolbar(
-                            expanded = expanded,
-                            floatingActionButton = {
-                                FloatingActionButton(onClick = { if (expanded) searching = true else expanded = true }) {
-                                    Icon(if (expanded) Icons.Rounded.Search else Icons.Rounded.Menu, stringResource(if (expanded) R.string.nav_search else R.string.player_more))
-                                }
-                            },
-                        ) {
-                            MainArea.entries.forEach { item ->
-                                val icon = when (item) { MainArea.Home -> Icons.Rounded.Home; MainArea.Explore -> Icons.Rounded.Explore; MainArea.Library -> Icons.Rounded.LibraryMusic }
-                                FilledTonalIconToggleButton(checked = area == item && page == null, onCheckedChange = { switch(item) }, shapes = IconButtonDefaults.toggleableShapes()) {
-                                    Icon(icon, stringResource(item.label))
+                                if (!expanded) Spacer(Modifier.weight(1f))
+                                FloatingActionButton(onClick = { if (expanded) searching = true else expanded = true }, modifier = Modifier.size(64.dp), shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                                    Icon(if (expanded) Icons.Rounded.Search else Icons.Rounded.Menu, stringResource(if(expanded) R.string.nav_search else R.string.player_more), Modifier.size(28.dp))
                                 }
                             }
                         }
@@ -242,7 +240,7 @@ fun ExpressiveMusicApp(
                         null -> when (area) {
                             MainArea.Home -> DiscoveryHome(vm, openPlaylist, openMix = { open(Page.Mix) }, openLocal = { open(Page.LibraryDetails(LibrarySection.Local)) })
                             MainArea.Explore -> DiscoveryExplore(vm, openPlaylist, onMix = { open(Page.Mix) })
-                            MainArea.Library -> ExpressiveLibrary(vm, openPlaylist, openArtist, openQqArtist, { open(Page.Album(it)) }, { open(Page.LibraryDetails(it)) }, { open(Page.Stats) }, { open(Page.Level) })
+                            MainArea.Library -> ExpressiveLibrary(vm, openPlaylist, openArtist, openQqArtist, { open(Page.Album(it)) }, { open(Page.LibraryDetails(it)) }, { open(Page.Stats) }, { open(Page.Level) }, selection = librarySection)
                         }
                         is Page.Playlist -> ExpressivePlaylist(vm, dest.id, onTitle = { title = it }, onStatus = { p, count -> downloadStatus = p to count })
                         is Page.Artist -> ExpressiveArtist(vm, dest.id, dest.mid, onTitle = { title = it }, onAlbum = { open(Page.Album(it)) }, onQqAlbum = { open(Page.Album(0L, it)) })
@@ -295,8 +293,8 @@ internal fun Artwork(url: String, modifier: Modifier = Modifier) {
 private fun ExpressiveLibrary(
     vm: AppViewModel, playlist: (Long) -> Unit, artist: (Long) -> Unit, qqArtist: (String) -> Unit,
     album: (Long) -> Unit, details: (LibrarySection) -> Unit, stats: () -> Unit, level: () -> Unit,
+    selection: LibrarySection,
 ) {
-    var selection by rememberSaveable { mutableStateOf(LibrarySection.Songs) }
     val tracks by vm.localTracks.collectAsState()
     val home by vm.home.collectAsState()
     val mine by vm.mine.collectAsState()
@@ -315,16 +313,12 @@ private fun ExpressiveLibrary(
         }
     }
     val songs = remember(tracks, home.localSongs, mine.recent, liked, qq) { (home.localSongs + vm.localTrackSongs() + mine.recent + liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id } }
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 168.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var grid by rememberSaveable { mutableStateOf(false) }
+    var sortByTitle by rememberSaveable { mutableStateOf(false) }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 174.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(LibrarySection.entries) { tab ->
-                    FilterChip(selected = selection == tab, onClick = { selection = tab }, label = { Text(stringResource(tab.titleRes)) })
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(onClick = stats) { Text(stringResource(R.string.library_listening_time)) }
                 FilledTonalButton(onClick = level) { Text(stringResource(R.string.library_music_level)) }
             }
@@ -332,13 +326,34 @@ private fun ExpressiveLibrary(
         when (selection) {
             LibrarySection.Songs, LibrarySection.Liked, LibrarySection.Local -> {
                 val current = when (selection) { LibrarySection.Local -> (home.localSongs + vm.localTrackSongs()).distinctBy { it.source to it.id }; LibrarySection.Liked -> (liked + qq?.favSongs.orEmpty()).distinctBy { it.source to it.id }; else -> songs }
+                val ordered = if (sortByTitle) current.sortedBy { it.name.lowercase() } else current
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.play(current.shuffled(), 0) }, enabled = current.isNotEmpty()) { Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.player_mode_shuffle)) }
-                        OutlinedButton(onClick = { details(selection) }) { Text(stringResource(R.string.player_more)) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val playable = rememberPlayable(ordered, vm).playable
+                        FilledTonalButton(onClick = { vm.play(playable.shuffled(), 0) }, enabled = playable.isNotEmpty(), modifier = Modifier.heightIn(min = 46.dp)) {
+                            Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.player_mode_shuffle), maxLines = 1)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        FilledTonalIconToggleButton(checked = sortByTitle, onCheckedChange = { sortByTitle = it }) { Icon(Icons.Rounded.Sort, stringResource(R.string.material_sort_title)) }
+                        SingleChoiceSegmentedButtonRow {
+                            SegmentedButton(selected = grid, onClick = { grid = true }, shape = SegmentedButtonDefaults.itemShape(0,2)) { Icon(Icons.Rounded.GridView, stringResource(R.string.material_grid)) }
+                            SegmentedButton(selected = !grid, onClick = { grid = false }, shape = SegmentedButtonDefaults.itemShape(1,2)) { Icon(Icons.Rounded.ViewList, stringResource(R.string.material_list)) }
+                        }
                     }
                 }
-                songRows(current, vm)
+                if (grid) items(ordered.chunked(2)) { group ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        group.forEach { song ->
+                            Card(onClick = { val all = ordered.filter { vm.songBlockedLabel(it) == null }; val index = all.indexOf(song); if(index >= 0) vm.play(all,index) }, enabled = vm.songBlockedLabel(song) == null, modifier = Modifier.weight(1f)) {
+                                Artwork(song.picUrl, Modifier.fillMaxWidth().aspectRatio(1f))
+                                Text(song.name, Modifier.padding(8.dp), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMediumEmphasized)
+                                IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) }
+                            }
+                        }
+                        if(group.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                } else songRows(ordered, vm)
+                item { TextButton(onClick = { details(selection) }) { Text(stringResource(R.string.player_more)) } }
                 if (current.isEmpty()) item { Text(stringResource(if (selection == LibrarySection.Liked) R.string.library_no_liked else R.string.library_no_recent), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             LibrarySection.Playlists -> {
@@ -360,6 +375,7 @@ private fun ExpressiveLibrary(
         }
     }
 }
+}
 
 private fun LazyListScope.songGroup(title: Int, input: List<Song>, vm: AppViewModel) {
     if (input.isEmpty()) return
@@ -376,13 +392,13 @@ private fun LazyListScope.songRows(songs: List<Song>, vm: AppViewModel) {
             val available = songs.filter { vm.songBlockedLabel(it) == null }
             val index = available.indexOfFirst { it.source == song.source && it.id == song.id }
             if (index >= 0) vm.play(available, index)
-        }, enabled = blocked == null, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        }, enabled = blocked == null, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
             ListItem(
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLargeEmphasized) },
                 supportingContent = { Text(blocked ?: song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
-                trailingContent = { IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) } },
+                leadingContent = { Artwork(song.picUrl, Modifier.size(56.dp)) },
+                trailingContent = { FilledTonalIconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) } },
             )
         }
     }
