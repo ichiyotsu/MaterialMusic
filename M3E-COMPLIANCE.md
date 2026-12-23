@@ -28,11 +28,12 @@ The app pins AndroidX Material3 1.5.0-beta02; prefer its resolved signatures and
 | Library | FilterChip categories, tonal ListItem rows, playback, shuffle, artist/album/playlist routes | native; tablet grid vs list, sorting and offline import through adapter remain |
 | Player | MaterialExpressiveTheme album palette, native controls including shape-morph play toggle, Slider with WavyProgressIndicator track, native queue modal | native; verify real audio, drag, queue and small/wide windows |
 | Lyrics | current line highlight, translation/romanization, word timing + offset and native seek, app settings honored | native; manual TalkBack, high font size, offset/seek accuracy pending |
-| Song actions / More | native ModalBottomSheet + toggles; functional song actions retained | More native; legacy advanced song actions pending |
+| Song actions / More | native ModalBottomSheet, native ListItems and switches; actual favorite/add/remove/download/album info callbacks | native; verify long lists, disabled source and nested actions on device |
 | Artist / album / playlist | native detail list and palette, album grid, real data/blocked source guard/play, follow confirmation, download status | native; account-source operations, downloading, scrolling need testing |
 | Settings landing | native TopAppBar, grouped tonal ListItems, native routes; about brand retained | native landing; advanced source/account/profile/permissions/storage/general forms still adapters |
 | Search | official ExpandedFullScreenSearchBar, InputField, native results/history; source/filter integration retained | native overlay; result-section and wide/docked behavior remain |
-| Onboarding, Mix detail, stats/level, local import/download status, together listening | actual existing screens via explicit adapters | not yet rewritten; preserve function until next phase |
+| Onboarding | native step progress, Switch and Button, semantic heading, safe insets; source and appearance callbacks preserved | native; test first install/skip and large fonts |
+| Mix detail, stats/level, local import/download status, together listening | actual existing screens via explicit adapters | not yet rewritten; preserve function until next phase |
 
 ## Verification gates
 - Unit test + Debug build and actual MainActivity entrypoint check. No release from this branch.

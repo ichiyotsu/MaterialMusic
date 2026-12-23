@@ -34,12 +34,10 @@ import com.tokimusic.app.BuildConfig
 import com.tokimusic.app.R
 import com.tokimusic.app.data.model.*
 import com.tokimusic.app.ui.AppViewModel
-import com.tokimusic.app.ui.OnboardingOverlay
 import com.tokimusic.app.ui.shouldShowOnboarding
 import com.tokimusic.app.ui.isPadLayout
 import com.tokimusic.app.ui.albums.AlbumDetailScreen
 import com.tokimusic.app.ui.artist.ArtistScreen
-import com.tokimusic.app.ui.components.SongActionsSheet
 import com.tokimusic.app.ui.components.PlaylistDownloadStatusSheet
 import com.tokimusic.app.ui.components.LocalOpenSongAlbum
 import com.tokimusic.app.ui.components.LocalPopupBackdrop
@@ -262,7 +260,7 @@ fun ExpressiveMusicApp(
         val ownPlaylists by vm.myPlaylists.collectAsState()
         val profile by vm.profile.collectAsState()
         actions?.let { a ->
-            SongActionsSheet(
+            ExpressiveSongActions(
                 context = a, liked = a.song.id in liked,
                 myPlaylists = groupPlaylists(ownPlaylists, profile?.uid ?: 0L)[PlaylistGroup.Created].orEmpty(),
                 onDismiss = vm::closeSongActions, onToggleLike = { vm.toggleLike(a.song.id) },
@@ -270,15 +268,14 @@ fun ExpressiveMusicApp(
                 onRemoveFromPlaylist = { a.playlistId?.let { vm.removeSongFromPlaylist(a.song, it) }; vm.closeSongActions() },
                 onDownload = if (a.song.source in listOf(MusicSource.NETEASE, MusicSource.QQ)) ({ vm.downloadSong(a.song); vm.closeSongActions() }) else null,
                 onOpenAlbum = if (a.song.albumId > 0L || a.song.albumMid.isNotBlank()) ({ vm.closeSongActions(); openAlbum(a.song) }) else null,
-                hazeState = hazeAdapter,
             )
         }
         downloadStatus?.let { (playlist, count) -> PlaylistDownloadStatusSheet(vm, playlist, count) { downloadStatus = null } }
-        if (showOnboarding) OnboardingOverlay(
+        if (showOnboarding) ExpressiveOnboarding(
             vm.store.neteaseEnabled, vm.store.qqEnabled, theme.lightMode,
             onSourceChange = { netease, qq -> vm.setSourceEnabled(MusicSource.NETEASE, netease); vm.setSourceEnabled(MusicSource.QQ, qq) },
             onLightModeChange = { onTheme(theme.copy(lightMode = it)) },
-            onFinish = { vm.store.onboardingShownVersion = BuildConfig.VERSION_CODE; showOnboarding = false }, pad = pad,
+            onFinish = { vm.store.onboardingShownVersion = BuildConfig.VERSION_CODE; showOnboarding = false },
         )
     }
 }
@@ -416,12 +413,20 @@ private fun LazyListScope.songGroup(title: Int, input: List<Song>, vm: AppViewMo
     songRows(input.distinctBy { it.source to it.id }, vm)
 }
 private fun LazyListScope.songRows(songs: List<Song>, vm: AppViewModel) {
-    itemsIndexed(songs) { i, song ->
-        Surface(onClick = { vm.play(songs, i) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    itemsIndexed(songs) { _, song ->
+        val netease by vm.neteaseEnabled.collectAsState()
+        val qq by vm.qqEnabled.collectAsState()
+        val localKeys by vm.localKeys.collectAsState()
+        val blocked = remember(song, netease, qq, localKeys) { vm.songBlockedLabel(song) }
+        Surface(onClick = {
+            val available = songs.filter { vm.songBlockedLabel(it) == null }
+            val index = available.indexOfFirst { it.source == song.source && it.id == song.id }
+            if (index >= 0) vm.play(available, index)
+        }, enabled = blocked == null, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
             ListItem(
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 headlineContent = { Text(song.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                supportingContent = { Text(song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                supportingContent = { Text(blocked ?: song.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingContent = { Artwork(song.picUrl, Modifier.size(52.dp)) },
                 trailingContent = { IconButton(onClick = { vm.openSongActions(song) }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.player_more)) } },
             )

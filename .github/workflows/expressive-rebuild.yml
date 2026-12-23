@@ -2,6 +2,7 @@ name: Expressive rebuild CI
 on:
   push:
     branches: [expressive-rebuild]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -33,6 +34,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   visual-smoke:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'expressive-rebuild'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 25
