@@ -20,7 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Materialize and prepare exact GPL upstream source
         shell: bash
         run: |
@@ -31,7 +30,7 @@ jobs:
           git -C upstream checkout --detach FETCH_HEAD
           test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
           mkdir -p pixelplayer-gpl/source
-          git -C upstream archive HEAD app baselineprofile gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat lint.xml LICENSE THIRD_PARTY_NOTICES.md CONTRIBUTING.md PRIVACY.md SECURITY.md | tar -x -C pixelplayer-gpl/source
+          git -C upstream archive HEAD app baselineprofile gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat lint.xml LICENSE THIRD_PARTY_NOTICES.md CONTRIBUTING.md PRIVACY.md SECURITY.md tools docs/DEPENDENCY_LICENSES.md | tar -x -C pixelplayer-gpl/source
           python3 pixelplayer-gpl/prepare.py pixelplayer-gpl/source
           tar -czf materialmusic-gpl-source.tar.gz -C pixelplayer-gpl source
           sha256sum materialmusic-gpl-source.tar.gz
@@ -43,10 +42,11 @@ jobs:
       - name: Build toolchain matching upstream
         run: |
           set -euxo pipefail
+          command -v sdkmanager
           sdkmanager --list > sdk-available.txt
           grep -E 'platforms;android-37|ndk;27.2.12479018|cmake;3.22.1' sdk-available.txt
-          if grep -q 'platforms;android-37.1 ' sdk-available.txt; then SDK='platforms;android-37.1'; else SDK='platforms;android-37'; fi
-          sdkmanager "$SDK" 'ndk;27.2.12479018' 'cmake;3.22.1'
+          grep -q 'platforms;android-37.1 ' sdk-available.txt
+          sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - name: Compile GPL candidate debug APK and unit tests
         working-directory: pixelplayer-gpl/source
         run: |
