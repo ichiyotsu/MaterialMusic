@@ -149,7 +149,7 @@
     <string name="device_capabilities_report_copy">Copiar</string>
     <string name="device_capabilities_report_share">Compartilhar</string>
     <string name="device_capabilities_report_copied">Relatório copiado para a área de transferência</string>
-    <string name="device_capabilities_report_share_title">Relatório de desempenho do PixelPlayer</string>
+    <string name="device_capabilities_report_share_title">Relatório de desempenho do MaterialMusic</string>
     <string name="device_capabilities_advanced_diagnostics_title">Diagnóstico avançado de desempenho</string>
     <string name="device_capabilities_advanced_diagnostics_description">Desativado por padrão. Registra um breve histórico de lentidão para solução de problemas na versão beta.</string>
     <string name="device_capabilities_advanced_diagnostics_expires">Ativo até %1$s</string>
@@ -168,7 +168,7 @@
     <string name="presentation_batch_g_artist_group_by_album_artist">Agrupar por artista do álbum</string>
     <string name="presentation_batch_g_artist_group_by_album_artist_sub">Agrupa a aba Artistas e os álbuns por artista do álbum, para que artistas convidados e de coletâneas não sobrecarreguem a lista</string>
     <string name="presentation_batch_g_artist_info_title">Sobre a separação de vários artistas</string>
-    <string name="presentation_batch_g_artist_info_body">O PixelPlayer separa as tags de artista usando delimitadores de caractere (;, ,, &amp;) e delimitadores de palavra (feat., ft., vs., x). Os delimitadores de palavra não diferenciam maiúsculas de minúsculas. \"Extrair artistas do título\" detecta padrões como (feat. Artista) nos títulos das músicas. A barra invertida (\\) pode ser usada para escapar de delimitadores de caractere.</string>
+    <string name="presentation_batch_g_artist_info_body">O MaterialMusic separa as tags de artista usando delimitadores de caractere (;, ,, &amp;) e delimitadores de palavra (feat., ft., vs., x). Os delimitadores de palavra não diferenciam maiúsculas de minúsculas. \"Extrair artistas do título\" detecta padrões como (feat. Artista) nos títulos das músicas. A barra invertida (\\) pode ser usada para escapar de delimitadores de caractere.</string>
     <string name="presentation_batch_g_artist_example_arrow">→</string>
     <string name="presentation_batch_g_artist_examples_title">Exemplos</string>
     <string name="presentation_batch_g_artist_ex_1_in">\"Artist1; Artist2\"</string>
@@ -259,7 +259,7 @@
     <string name="presentation_batch_g_presets_cd_pin">Fixar</string>
     <string name="presentation_batch_g_presets_cd_rename">Renomear</string>
     <string name="presentation_batch_g_presets_cd_delete">Excluir</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_title">Bem-vindo ao PixelPlayer %1$s</string>
+    <string name="presentation_batch_g_beta_sheet_welcome_title">Bem-vindo ao MaterialMusic %1$s</string>
     <string name="presentation_batch_g_beta_sheet_welcome_body">Você está usando uma versão beta que pode conter erros, travamentos ou recursos experimentais. Ajude-nos a melhorar relatando problemas.</string>
     <string name="presentation_batch_g_beta_sheet_welcome_body_stable">Você está usando a versão estável. Consulte o registro de alterações para ver as novidades e informe qualquer comportamento inesperado.</string>
     <string name="presentation_batch_g_beta_sheet_expect_title">O que esperar</string>
@@ -294,7 +294,7 @@
     <string name="presentation_batch_g_beta_sheet_bug_screenshot">Captura de tela / vídeo: se disponível.</string>
     <string name="presentation_batch_g_beta_sheet_bug_logs">Logs / stack trace: se disponível.</string>
     <string name="presentation_batch_g_beta_sheet_env_title">Ambiente</string>
-    <string name="presentation_batch_g_beta_sheet_env_version">Versão do PixelPlayer:</string>
+    <string name="presentation_batch_g_beta_sheet_env_version">Versão do MaterialMusic:</string>
     <string name="presentation_batch_g_beta_sheet_env_source">Origem da instalação: GitHub Release, build de debug, build nightly etc.</string>
     <string name="presentation_batch_g_beta_sheet_env_android">Versão do Android:</string>
     <string name="presentation_batch_g_beta_sheet_env_device">Modelo do dispositivo:</string>

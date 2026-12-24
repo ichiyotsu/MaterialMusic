@@ -381,7 +381,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">每位歌手的最少曲目数</string>
     <string name="setcat_system_font_title">使用系统字体</string>
-    <string name="setcat_system_font_subtitle">使用 Android 默认字体，而非 PixelPlayer 的圆体字体。</string>
+    <string name="setcat_system_font_subtitle">使用 Android 默认字体，而非 MaterialMusic 的圆体字体。</string>
     <string name="setcat_interface_scale_title">界面大小</string>
     <string name="setcat_interface_scale_subtitle">调整应用界面大小，不更改 Android 显示设置。</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>

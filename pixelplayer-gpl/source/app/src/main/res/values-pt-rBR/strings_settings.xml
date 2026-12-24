@@ -114,7 +114,7 @@
     <string name="setcat_theme_preset_default">Padrão</string>
     <string name="setcat_theme_preset_amoled">AMOLED</string>
     <string name="setcat_system_font_title">Usar fonte do sistema</string>
-    <string name="setcat_system_font_subtitle">Usar a fonte padrão do Android em vez da fonte arredondada do PixelPlayer.</string>
+    <string name="setcat_system_font_subtitle">Usar a fonte padrão do Android em vez da fonte arredondada do MaterialMusic.</string>
     <string name="setcat_interface_scale_title">Tamanho da interface</string>
     <string name="setcat_interface_scale_subtitle">Redimensione a interface do aplicativo sem alterar as configurações de exibição do Android.</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>

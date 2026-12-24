@@ -366,7 +366,7 @@
     <string name="updates_notification_confirm_text">Nhấn để xác nhận cài đặt.</string>
     <string name="setcat_min_tracks_per_artist">Số bài hát tối thiểu mỗi nghệ sĩ</string>
     <string name="setcat_system_font_title">Dùng phông chữ hệ thống</string>
-    <string name="setcat_system_font_subtitle">Dùng kiểu chữ mặc định của Android thay cho phông chữ bo góc của PixelPlayer.</string>
+    <string name="setcat_system_font_subtitle">Dùng kiểu chữ mặc định của Android thay cho phông chữ bo góc của MaterialMusic.</string>
     <string name="setcat_interface_scale_title">Kích thước giao diện</string>
     <string name="setcat_interface_scale_subtitle">Thay đổi kích thước giao diện ứng dụng mà không cần chỉnh cài đặt hiển thị của Android.</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>

@@ -115,7 +115,7 @@
     <string name="setup_permission_notifications_description">Hiển thị trình điều khiển phát nhạc trên thanh thông báo và màn hình khóa.</string>
     <string name="setup_enable_notifications">Bật thông báo</string>
     <string name="setup_permission_alarms_title">Báo thức và Lời nhắc</string>
-    <string name="setup_permission_alarms_description">Tùy chọn, nhưng được khuyến nghị nếu bạn dùng Hẹn giờ ngủ và muốn PixelPlayer dừng phát đúng giờ.</string>
+    <string name="setup_permission_alarms_description">Tùy chọn, nhưng được khuyến nghị nếu bạn dùng Hẹn giờ ngủ và muốn MaterialMusic dừng phát đúng giờ.</string>
     <string name="setup_battery_optimization_title">Tối ưu hóa pin</string>
     <string name="setup_battery_optimization_description">Tắt tối ưu hóa pin để nhạc không bị dừng đột ngột khi chạy ngầm.</string>
     <string name="setup_disable_battery_optimization">Tắt tối ưu hóa pin</string>
@@ -126,7 +126,7 @@
     <string name="setup_restoring_backup">Đang khôi phục bản sao lưu…</string>
     <string name="setup_import_backup">Nhập bản sao lưu</string>
     <string name="setup_theme_dark_title">Tối</string>
-    <string name="setup_theme_dark_description">Giao diện tối Material 3 mặc định cho PixelPlayer.</string>
+    <string name="setup_theme_dark_description">Giao diện tối Material 3 mặc định cho MaterialMusic.</string>
     <string name="setup_theme_light_title">Sáng</string>
     <string name="setup_theme_light_description">Giao diện Material 3 sáng hơn trên toàn ứng dụng.</string>
     <string name="setup_theme_follow_title">Theo hệ thống</string>
@@ -140,7 +140,7 @@
     <string name="dialog_delete_song_message">"%1$s" của %2$s\n\nBài hát này sẽ bị xóa vĩnh viễn khỏi thiết bị và không thể khôi phục.</string>
     <string name="home_your_mix_title">Your\nMix</string>
     <string name="home_empty_placeholder_title">Chưa có nội dung ở đây</string>
-    <string name="home_empty_placeholder_subtitle">Your Mix sẽ xuất hiện ở đây khi PixelPlayer tìm thấy bài hát hoặc đồng bộ một nguồn.</string>
+    <string name="home_empty_placeholder_subtitle">Your Mix sẽ xuất hiện ở đây khi MaterialMusic tìm thấy bài hát hoặc đồng bộ một nguồn.</string>
     <string name="home_empty_placeholder_refresh">Làm mới</string>
     <string name="cd_shuffle_play">Phát ngẫu nhiên</string>
     <string name="cd_album_art_for_title">Ảnh bìa album của %1$s</string>
@@ -169,7 +169,7 @@
     <string name="crash_report_stack_preview_label">Stack trace (xem trước):</string>
     <string name="crash_report_clipboard_label">Nhật ký lỗi</string>
     <string name="toast_crash_log_copied">Đã sao chép nhật ký lỗi</string>
-    <string name="crash_report_share_subject">Báo cáo sự cố PixelPlayer</string>
+    <string name="crash_report_share_subject">Báo cáo sự cố MaterialMusic</string>
     <string name="crash_report_share_chooser">Chia sẻ báo cáo sự cố</string>
     <string name="action_copy">Sao chép</string>
     <string name="action_share">Chia sẻ</string>
@@ -248,7 +248,7 @@
     <string name="dash_libraries_more_count">+%1$d thư viện khác</string>
     <string name="dash_libraries_change">Thay đổi</string>
     <string name="dash_libraries_load_failed">Không thể tải thư viện; đồng bộ sẽ dùng tất cả</string>
-    <string name="dash_libraries_sheet_subtitle">Chọn các thư viện bạn muốn đồng bộ vào PixelPlayer.</string>
+    <string name="dash_libraries_sheet_subtitle">Chọn các thư viện bạn muốn đồng bộ vào MaterialMusic.</string>
     <string name="dash_libraries_all_subtitle">Đồng bộ tất cả các thư viện âm nhạc có sẵn.</string>
     <string name="dash_libraries_folder_subtitle">Bao gồm thư viện này trong lần đồng bộ thư viện tiếp theo</string>
     <string name="dash_libraries_sync_needed">Cần đồng bộ để cập nhật</string>

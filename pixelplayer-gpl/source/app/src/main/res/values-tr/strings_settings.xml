@@ -368,7 +368,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">Sanatçı Başına Minimum Parça</string>
     <string name="setcat_system_font_title">Sistem yazı tipini kullan</string>
-    <string name="setcat_system_font_subtitle">PixelPlayer\'ın yuvarlak yazı tipi yerine Android\'in varsayılan yazı tipini kullanın.</string>
+    <string name="setcat_system_font_subtitle">MaterialMusic\'ın yuvarlak yazı tipi yerine Android\'in varsayılan yazı tipini kullanın.</string>
     <string name="setcat_interface_scale_title">Arayüz boyutu</string>
     <string name="setcat_interface_scale_subtitle">Android\'in ekran ayarlarını değiştirmeden uygulamanın arayüzünü yeniden boyutlandırın.</string>
     <string name="setcat_interface_scale_percent">%%%1$d</string>

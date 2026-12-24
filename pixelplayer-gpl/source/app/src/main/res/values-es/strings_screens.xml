@@ -222,7 +222,7 @@
     <string name="setup_navbar_footer">Puedes cambiarlo después en Ajustes &gt; Apariencia &gt; Estilo de la barra.</string>
     <string name="setup_permission_alarms_title">Alarmas y recordatorios</string>
     <string name="setup_battery_optimization_title">Optimización de batería</string>
-    <string name="setup_battery_optimization_description">Algunos dispositivos Android cierran apps en segundo plano de forma agresiva. Desactiva la optimización de batería para PixelPlayer y evita cortes inesperados.</string>
+    <string name="setup_battery_optimization_description">Algunos dispositivos Android cierran apps en segundo plano de forma agresiva. Desactiva la optimización de batería para MaterialMusic y evita cortes inesperados.</string>
     <string name="setup_disable_battery_optimization">Desactivar optimización</string>
     <string name="setup_permission_granted">Permiso concedido</string>
     <string name="setup_permission_media_title">Permiso de medios</string>
@@ -272,12 +272,12 @@
     <string name="word_delimiters_screen_title">Delimitadores de palabra</string>
     <string name="easter_egg_thank_you">¡Gracias por usar MaterialMusic!</string>
     <string name="setup_external_services_subtitle">MaterialMusic funciona sin conexión por defecto. Activa solo las búsquedas que quieras.</string>
-    <string name="setup_permission_media_description">PixelPlayer necesita acceso a tus archivos de audio para crear tu biblioteca de música.</string>
-    <string name="setup_permission_alarms_description">Opcional, pero recomendado si usas el temporizador de apagado y quieres que PixelPlayer detenga la reproducción justo a tiempo.</string>
+    <string name="setup_permission_media_description">MaterialMusic necesita acceso a tus archivos de audio para crear tu biblioteca de música.</string>
+    <string name="setup_permission_alarms_description">Opcional, pero recomendado si usas el temporizador de apagado y quieres que MaterialMusic detenga la reproducción justo a tiempo.</string>
     <string name="setup_backup_have_description">Si ya tienes una copia de seguridad de PixelPlayer, restáurala ahora y sáltate la mayor parte de la configuración restante en este dispositivo.</string>
-    <string name="setup_theme_dark_description">El aspecto oscuro Material 3 predeterminado de PixelPlayer.</string>
-    <string name="home_empty_placeholder_subtitle">Tu Mix aparecerá aquí cuando PixelPlayer encuentre canciones o sincronice una fuente.</string>
-    <string name="crash_report_share_subject">Informe de error de PixelPlayer</string>
+    <string name="setup_theme_dark_description">El aspecto oscuro Material 3 predeterminado de MaterialMusic.</string>
+    <string name="home_empty_placeholder_subtitle">Tu Mix aparecerá aquí cuando MaterialMusic encuentre canciones o sincronice una fuente.</string>
+    <string name="crash_report_share_subject">Informe de error de MaterialMusic</string>
     <string name="about_support_title">Apoya a PixelPlayer</string>
     <string name="dash_jellyfin_sync_favorites_title">Sincronizar favoritos</string>
     <string name="dash_jellyfin_sync_favorites_subtitle">Sincronización bidireccional de canciones que te gustan con los favoritos de Jellyfin</string>

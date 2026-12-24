@@ -366,7 +366,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">Titres minimum par artiste</string>
     <string name="setcat_system_font_title">Utiliser la police du système</string>
-    <string name="setcat_system_font_subtitle">Utiliser la police par défaut d\'Android au lieu de la police arrondie de PixelPlayer.</string>
+    <string name="setcat_system_font_subtitle">Utiliser la police par défaut d\'Android au lieu de la police arrondie de MaterialMusic.</string>
     <string name="setcat_interface_scale_title">Taille de l\'interface</string>
     <string name="setcat_interface_scale_subtitle">Redimensionner l\'interface de l\'application sans modifier les paramètres d\'affichage d\'Android.</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>

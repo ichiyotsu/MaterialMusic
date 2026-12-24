@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navidrome_favorites_link_title">Synchronizovať obľúbené skladby s Navidrome / Subsonic?</string>
-    <string name="navidrome_favorites_link_body">PixelPlayer dokáže udržiavať vaše obľúbené skladby a hviezdičky na %1$s synchronizované oboma smermi. Pri prvom spojení vyberte, ako ich skombinovať.</string>
-    <string name="navidrome_favorites_link_body_generic">PixelPlayer dokáže udržiavať vaše obľúbené skladby a hviezdičky na vašom serveri synchronizované oboma smermi. Pri prvom spojení vyberte, ako ich skombinovať.</string>
+    <string name="navidrome_favorites_link_body">MaterialMusic dokáže udržiavať vaše obľúbené skladby a hviezdičky na %1$s synchronizované oboma smermi. Pri prvom spojení vyberte, ako ich skombinovať.</string>
+    <string name="navidrome_favorites_link_body_generic">MaterialMusic dokáže udržiavať vaše obľúbené skladby a hviezdičky na vašom serveri synchronizované oboma smermi. Pri prvom spojení vyberte, ako ich skombinovať.</string>
     <string name="navidrome_favorites_mode_merge_title">Zlúčiť oboje</string>
     <string name="navidrome_favorites_mode_merge_body">Skladby, ktoré ste v aplikácii označili ako obľúbené, dostanú na serveri hviezdičku, a skladby s hviezdičkou na serveri sa v aplikácii stanú obľúbenými. Nič sa neodstráni.</string>
     <string name="navidrome_favorites_mode_server_title">Použiť hviezdičky zo servera</string>

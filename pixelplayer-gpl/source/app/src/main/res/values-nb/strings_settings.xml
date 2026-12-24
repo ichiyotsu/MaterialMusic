@@ -366,7 +366,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">Minimum spor per artist</string>
     <string name="setcat_system_font_title">Bruk systemskrift</string>
-    <string name="setcat_system_font_subtitle">Bruk Androids standardskrift i stedet for PixelPlayers avrundede skrift.</string>
+    <string name="setcat_system_font_subtitle">Bruk Androids standardskrift i stedet for MaterialMusics avrundede skrift.</string>
     <string name="setcat_interface_scale_title">Grensesnittstørrelse</string>
     <string name="setcat_interface_scale_subtitle">Endre størrelsen på appens grensesnitt uten å endre Androids skjerminnstillinger.</string>
     <string name="setcat_interface_scale_percent">%1$d %%</string>

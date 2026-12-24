@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navidrome_favorites_link_title">Liked Songs mit Navidrome / Subsonic synchronisieren?</string>
-    <string name="navidrome_favorites_link_body">PixelPlayer kann deine Liked Songs und die Sterne auf %1$s in beide Richtungen synchron halten. Lege fest, wie sie beim ersten Mal zusammengeführt werden.</string>
-    <string name="navidrome_favorites_link_body_generic">PixelPlayer kann deine Liked Songs und die Sterne auf deinem Server in beide Richtungen synchron halten. Lege fest, wie sie beim ersten Mal zusammengeführt werden.</string>
+    <string name="navidrome_favorites_link_body">MaterialMusic kann deine Liked Songs und die Sterne auf %1$s in beide Richtungen synchron halten. Lege fest, wie sie beim ersten Mal zusammengeführt werden.</string>
+    <string name="navidrome_favorites_link_body_generic">MaterialMusic kann deine Liked Songs und die Sterne auf deinem Server in beide Richtungen synchron halten. Lege fest, wie sie beim ersten Mal zusammengeführt werden.</string>
     <string name="navidrome_favorites_mode_merge_title">Beide zusammenführen</string>
     <string name="navidrome_favorites_mode_merge_body">Songs, die du in der App geliked hast, werden auf dem Server mit einem Stern versehen, und Songs mit Stern auf dem Server werden in der App geliked. Nichts wird entfernt.</string>
     <string name="navidrome_favorites_mode_server_title">Server-Sterne verwenden</string>

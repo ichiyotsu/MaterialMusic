@@ -366,7 +366,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">Минимум треков у исполнителя</string>
     <string name="setcat_system_font_title">Использовать системный шрифт</string>
-    <string name="setcat_system_font_subtitle">Использовать стандартный шрифт Android вместо скруглённого шрифта PixelPlayer.</string>
+    <string name="setcat_system_font_subtitle">Использовать стандартный шрифт Android вместо скруглённого шрифта MaterialMusic.</string>
     <string name="setcat_interface_scale_title">Размер интерфейса</string>
     <string name="setcat_interface_scale_subtitle">Масштабировать интерфейс приложения без изменения настроек экрана Android.</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>

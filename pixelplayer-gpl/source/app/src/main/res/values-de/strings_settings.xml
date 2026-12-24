@@ -366,7 +366,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">Mindestanzahl Titel pro Künstler</string>
     <string name="setcat_system_font_title">Systemschrift verwenden</string>
-    <string name="setcat_system_font_subtitle">Androids Standardschrift statt der abgerundeten Schrift von PixelPlayer verwenden.</string>
+    <string name="setcat_system_font_subtitle">Androids Standardschrift statt der abgerundeten Schrift von MaterialMusic verwenden.</string>
     <string name="setcat_interface_scale_title">Oberflächengröße</string>
     <string name="setcat_interface_scale_subtitle">Die Oberfläche der App skalieren, ohne die Anzeigeeinstellungen von Android zu ändern.</string>
     <string name="setcat_interface_scale_percent">%1$d %%</string>

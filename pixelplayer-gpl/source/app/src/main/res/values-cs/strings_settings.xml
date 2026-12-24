@@ -98,7 +98,7 @@
     <string name="setcat_theme_preset_desc">Výchozí předvolba přebírá barvy tapety. AMOLED používá čistě černé plochy a je vždy tmavý.</string>
     <string name="setcat_theme_preset_default">Výchozí</string>
     <string name="setcat_system_font_title">Použít systémové písmo</string>
-    <string name="setcat_system_font_subtitle">Místo zaobleného písma PixelPlayeru použije výchozí písmo Androidu.</string>
+    <string name="setcat_system_font_subtitle">Místo zaobleného písma MaterialMusicu použije výchozí písmo Androidu.</string>
     <string name="setcat_interface_scale_title">Velikost rozhraní</string>
     <string name="setcat_interface_scale_subtitle">Změní velikost rozhraní aplikace bez zásahu do nastavení zobrazení Androidu.</string>
     <string name="setcat_interface_scale_percent">%1$d %%</string>

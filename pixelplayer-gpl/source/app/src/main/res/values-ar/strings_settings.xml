@@ -366,7 +366,7 @@
     <string name="playback_speed_multiplier_suffix">×</string>
     <string name="setcat_min_tracks_per_artist">الحد الأدنى للمسارات لكل فنان</string>
     <string name="setcat_system_font_title">استخدام خط النظام</string>
-    <string name="setcat_system_font_subtitle">استخدم الخط الافتراضي لنظام Android بدلًا من خط PixelPlayer المستدير.</string>
+    <string name="setcat_system_font_subtitle">استخدم الخط الافتراضي لنظام Android بدلًا من خط MaterialMusic المستدير.</string>
     <string name="setcat_interface_scale_title">حجم الواجهة</string>
     <string name="setcat_interface_scale_subtitle">غيّر حجم واجهة التطبيق دون تغيير إعدادات العرض في Android.</string>
     <string name="setcat_interface_scale_percent">%1$d%%</string>
