@@ -1,0 +1,63 @@
+name: MaterialMusic GPL PixelPlayer native candidate
+on:
+  push:
+    branches: ['work/pixelplayer-gpl-20261224']
+    paths: ['.github/workflows/materialmusic-pixelplayer-gpl.yml', 'pixelplayer-gpl/prepare.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      UPSTREAM_SHA: b4e30c124f1eea91b57aaea63e9792cf373c795d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Materialize and prepare exact GPL upstream source
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git init upstream
+          git -C upstream remote add origin https://github.com/PixelPlayerHQ/PixelPlayer.git
+          git -C upstream fetch --depth=1 origin "$UPSTREAM_SHA"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
+          mkdir -p pixelplayer-gpl/source
+          git -C upstream archive HEAD app baselineprofile gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat lint.xml LICENSE THIRD_PARTY_NOTICES.md CONTRIBUTING.md PRIVACY.md SECURITY.md | tar -x -C pixelplayer-gpl/source
+          python3 pixelplayer-gpl/prepare.py pixelplayer-gpl/source
+          tar -czf materialmusic-gpl-source.tar.gz -C pixelplayer-gpl source
+          sha256sum materialmusic-gpl-source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: materialmusic-gpl-corresponding-source
+          path: materialmusic-gpl-source.tar.gz
+          retention-days: 14
+      - name: Build toolchain matching upstream
+        run: |
+          set -euxo pipefail
+          sdkmanager --list > sdk-available.txt
+          grep -E 'platforms;android-37|ndk;27.2.12479018|cmake;3.22.1' sdk-available.txt
+          if grep -q 'platforms;android-37.1 ' sdk-available.txt; then SDK='platforms;android-37.1'; else SDK='platforms;android-37'; fi
+          sdkmanager "$SDK" 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Compile GPL candidate debug APK and unit tests
+        working-directory: pixelplayer-gpl/source
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest -Ppixelplayer.disableReleaseSigning=true -Ppixelplayer.enableAbiSplits=false -PAPP_VERSION_NAME=0.0.1-pixelpreview -PAPP_VERSION_CODE=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: materialmusic-pixelplayer-gpl-build
+          path: |
+            pixelplayer-gpl/source/app/build/outputs/apk/debug/*.apk
+            pixelplayer-gpl/source/app/build/test-results/testDebugUnitTest/*.xml
+            sdk-available.txt
+          retention-days: 14
