@@ -2,7 +2,7 @@ name: MaterialMusic GPL PixelPlayer native candidate
 on:
   push:
     branches: ['work/pixelplayer-gpl-20261224']
-    paths: ['.github/workflows/materialmusic-pixelplayer-gpl.yml', 'pixelplayer-gpl/prepare.py']
+    paths: ['.github/workflows/materialmusic-pixelplayer-gpl.yml', 'pixelplayer-gpl/prepare.py', 'pixelplayer-gpl/source/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,12 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
+          if [[ -f pixelplayer-gpl/source/app/build.gradle.kts ]]; then
+            test -f pixelplayer-gpl/source/LICENSE
+            tar -czf materialmusic-gpl-source.tar.gz -C pixelplayer-gpl source
+            sha256sum materialmusic-gpl-source.tar.gz
+            exit 0
+          fi
           git init upstream
           git -C upstream remote add origin https://github.com/PixelPlayerHQ/PixelPlayer.git
           git -C upstream fetch --depth=1 origin "$UPSTREAM_SHA"
@@ -63,4 +69,127 @@ jobs:
             pixelplayer-gpl/source/app/build/outputs/apk/debug/*.apk
             pixelplayer-gpl/source/app/build/test-results/testDebugUnitTest/*.xml
             sdk-available.txt
+          retention-days: 14
+
+  record-source:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/work/pixelplayer-gpl-20261224'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record source only when it has not already been checked in
+        id: gate
+        run: |
+          if test -f pixelplayer-gpl/source/app/build.gradle.kts; then echo "needed=false" >> "$GITHUB_OUTPUT"; else echo "needed=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.needed == 'true'
+        with:
+          name: materialmusic-gpl-corresponding-source
+      - name: Commit tested corresponding source to the independent development branch
+        if: steps.gate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import pathlib, tarfile
+          with tarfile.open("materialmusic-gpl-source.tar.gz") as f:
+              assert all(m.name == "source" or m.name.startswith("source/") for m in f.getmembers())
+              f.extractall("pixelplayer-gpl", filter="data")
+          assert "GNU GENERAL PUBLIC LICENSE" in pathlib.Path("pixelplayer-gpl/source/LICENSE").read_text()
+          assert pathlib.Path("pixelplayer-gpl/source/THIRD_PARTY_NOTICES.md").is_file()
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f pixelplayer-gpl/source
+          test -z "$(git diff --cached --name-only | grep -v '^pixelplayer-gpl/source/' || true)"
+          git commit -m "Check in tested MaterialMusic GPL source with upstream notices"
+          git push origin HEAD:refs/heads/work/pixelplayer-gpl-20261224
+  visual:
+    needs: candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: materialmusic-pixelplayer-gpl-build
+          path: build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
+      - name: Boot API36 emulator and launch candidate
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          sudo chmod 666 /dev/kvm
+          sdkmanager "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pixel-gpl-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -f -n preview -p "$ANDROID_AVD_HOME/preview.avd" -k "system-images;android-36;google_apis;x86_64" -d pixel_8_pro
+          nohup "$ANDROID_HOME/emulator/emulator" -avd preview -no-window -no-audio -no-snapshot -wipe-data -partition-size 3072 -no-boot-anim -gpu swiftshader_indirect > evidence/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          timeout 120 bash -c 'until adb shell pm path android >/dev/null; do sleep 3; done'
+          find build -name '*.apk' -print
+          apk="$(find build -name '*.apk' -print -quit)"
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" > evidence/package.txt
+          sha256sum "$apk" > evidence/apk-sha256.txt
+          adb install -r "$apk"
+          pkg=com.ichiyotsu.materialmusic.pixelpreview.debug
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell pm grant "$pkg" android.permission.READ_MEDIA_AUDIO
+          adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+          adb shell appops set "$pkg" SCHEDULE_EXACT_ALARM allow || true
+          adb shell input keyevent 82
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
+          sleep 6
+          python3 - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          out=pathlib.Path("evidence")
+          def adb(*a):
+              return subprocess.check_output(["adb",*a])
+          def snap(name):
+              png=adb("exec-out","screencap","-p")
+              assert png.startswith(b"\x89PNG")
+              (out/(name+".png")).write_bytes(png)
+              adb("shell","uiautomator","dump","/sdcard/audit.xml")
+              xml=adb("exec-out","cat","/sdcard/audit.xml")
+              (out/(name+".xml")).write_bytes(xml)
+              return ET.fromstring(xml)
+          def tap(tree, labels):
+              for n in tree.iter("node"):
+                  lab=(n.get("text","") or n.get("content-desc","")).strip().lower()
+                  if lab in [x.lower() for x in labels]:
+                      p=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
+                      if len(p)==4:
+                          adb("shell","input","tap",str((p[0]+p[2])//2),str((p[1]+p[3])//2))
+                          time.sleep(2)
+                          return True
+              return False
+          tree=snap("01-launch")
+          for i in range(15):
+              if not tap(tree,["Next","Finish","Siguiente","Finalizar","Skip","Skip for now","Continue","Done","Get started"]):break
+              tree=snap("onboarding-"+str(i))
+          tree=snap("02-home")
+          for i, labels in enumerate([["Library"],["Home"],["Search"],["Home"],["Settings"]],3):
+              hit=tap(tree,labels)
+              tree=snap(str(i)+"-"+labels[0])
+              with (out/"actions.txt").open("a") as f:f.write(f"{labels[0]} tapped={hit}\n")
+          (out/"runtime.txt").write_bytes(adb("logcat","-d","-s","AndroidRuntime:E"))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: materialmusic-gpl-api36-screenshots
+          path: evidence/
           retention-days: 14

@@ -31,6 +31,11 @@ end=data.index("\n    companion object",start)
 p.write_text(data[:start]+"    // MaterialMusic preview: no release channel has been configured.\n    @Suppress(\"UNUSED_PARAMETER\")\n    suspend fun latest(channel: UpdateChannel): AppRelease? = null\n"+data[end:])
 replace("app/src/main/java/com/pixel/player/PixelPlayerApplication.kt","                updateCheckScheduler.get().start()","                // Candidate updates are intentionally disabled until MaterialMusic signs releases.")
 replace("app/src/main/java/com/pixel/player/presentation/screens/SettingsMainList.kt","    add(MainSettingsEntry.Destination.UPDATES)","    // MaterialMusic preview has no update channel.")
+# Keep upstream shape and route tests; update intentional candidate-policy assertions only.
+test="app/src/test/java/com/pixel/player/presentation/screens/SettingsMainListTest.kt"
+replace(test,"main list ends with updates followed by about","main list hides upstream updates and ends with about")
+replace(test,"assertEquals(MainSettingsEntry.Destination.UPDATES, mainSettingsEntries[mainSettingsEntries.lastIndex - 1])","assertTrue(MainSettingsEntry.Destination.UPDATES !in mainSettingsEntries)")
+replace(test,"MainSettingsEntry.Destination.entries\n","MainSettingsEntry.Destination.entries.filter { it != MainSettingsEntry.Destination.UPDATES }\n")
 p=src/"AndroidManifest.xml"
 data=p.read_text().replace('    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n','')
 # Keep upstream namespace/class names, isolate public actions and explicit own package target.
@@ -44,7 +49,7 @@ for p in list(java.rglob("*.kt"))+[src/"AndroidManifest.xml",res/"xml/shortcuts.
 # Rebrand visible app labels; author/license strings remain upstream and untouched.
 for p in res.glob("values*/strings*.xml"):
     data=p.read_text()
-    for key in ("app_name","about_app_name","app_name_change_message","playlist_export_folder_display"):
+    for key in ("app_name","about_app_name","app_name_change_message","playlist_export_folder_display","presentation_batch_g_app_name","share_card_brand","setcat_about_pixelplayer_title","setup_external_services_subtitle","setup_welcome_title","easter_egg_thank_you"):
         data=re.sub(r'(<string name="'+key+r'"[^>]*>)(.*?)(</string>)',lambda m:m[1]+m[2].replace("PixelPlayer","MaterialMusic").replace("PixelPlay","MaterialMusic")+m[3],data,flags=re.S)
     p.write_text(data)
 # Original MaterialMusic glyph, same motif as previous candidate; no upstream logo shape.
