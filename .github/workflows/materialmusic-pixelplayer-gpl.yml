@@ -39,6 +39,9 @@ jobs:
           name: materialmusic-gpl-corresponding-source
           path: materialmusic-gpl-source.tar.gz
           retention-days: 14
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
       - name: Build toolchain matching upstream
         run: |
           set -euxo pipefail
