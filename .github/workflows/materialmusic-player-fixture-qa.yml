@@ -1,0 +1,164 @@
+name: MaterialMusic offline nonmusic player QA
+on:
+  push:
+    branches: ['work/pixelplayer-gpl-20261224']
+    paths: ['.github/workflows/materialmusic-player-fixture-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: materialmusic-pixelplayer-gpl-build
+          path: build
+          run-id: 51490571273
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
+      - name: Boot API36 emulator and launch candidate
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          sudo chmod 666 /dev/kvm
+          sdkmanager "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pixel-gpl-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -f -n preview -p "$ANDROID_AVD_HOME/preview.avd" -k "system-images;android-36;google_apis;x86_64" -d pixel_8_pro
+          nohup "$ANDROID_HOME/emulator/emulator" -avd preview -no-window -no-audio -no-snapshot -wipe-data -partition-size 3072 -no-boot-anim -gpu swiftshader_indirect > evidence/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          timeout 120 bash -c 'until adb shell pm path android >/dev/null; do sleep 3; done'
+          find build -name '*.apk' -print
+          apk="$(find build -name '*.apk' -print -quit)"
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" > evidence/package.txt
+          sha256sum "$apk" > evidence/apk-sha256.txt
+          adb install -r "$apk"
+          pkg=com.ichiyotsu.materialmusic.pixelpreview.debug
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell pm grant "$pkg" android.permission.READ_MEDIA_AUDIO
+          adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+          adb shell appops set "$pkg" SCHEDULE_EXACT_ALARM allow || true
+          adb shell input keyevent 82
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
+          sleep 6
+          python3 - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          out=pathlib.Path("evidence")
+          def adb(*a):
+              return subprocess.check_output(["adb",*a])
+          def snap(name):
+              png=adb("exec-out","screencap","-p")
+              assert png.startswith(b"\x89PNG")
+              (out/(name+".png")).write_bytes(png)
+              adb("shell","uiautomator","dump","/sdcard/audit.xml")
+              xml=adb("exec-out","cat","/sdcard/audit.xml")
+              (out/(name+".xml")).write_bytes(xml)
+              return ET.fromstring(xml)
+          def tap(tree, labels):
+              for n in tree.iter("node"):
+                  lab=(n.get("text","") or n.get("content-desc","")).strip().lower()
+                  if lab in [x.lower() for x in labels]:
+                      p=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
+                      if len(p)==4:
+                          adb("shell","input","tap",str((p[0]+p[2])//2),str((p[1]+p[3])//2))
+                          time.sleep(2)
+                          return True
+              return False
+          tree=snap("01-launch")
+          for i in range(15):
+              if not tap(tree,["Next","Finish","Siguiente","Finalizar","Skip","Skip for now","Continue","Done","Get started"]):break
+              tree=snap("onboarding-"+str(i))
+          tree=snap("02-home")
+          for i, labels in enumerate([["Library"],["Home"],["Search"],["Home"],["Settings"]],3):
+              hit=tap(tree,labels)
+              tree=snap(str(i)+"-"+labels[0])
+              with (out/"actions.txt").open("a") as f:f.write(f"{labels[0]} tapped={hit}\n")
+          # Actual app default filters clips below 10 s. Disable that filter only in fresh AVD.
+          filter_changed=False
+          if tap(tree,["Music Management"]):
+              tree=snap("08-music-management")
+              for i in range(4):
+                  sliders=[n for n in tree.iter("node") if n.get("class","")=="android.widget.SeekBar"]
+                  if sliders:
+                      # First Library Filtering slider is Minimum Song Duration (native range 0–120 s).
+                      p=list(map(int,re.findall(r"\d+",sliders[0].get("bounds",""))))
+                      if len(p)==4:
+                          adb("shell","input","tap",str(p[0]+3),str((p[1]+p[3])//2))
+                          time.sleep(4)
+                          tree=snap("08-minimum-duration-adjusted")
+                          filter_changed=any((n.get("text","") or n.get("content-desc","")).strip()=="0s" for n in tree.iter("node"))
+                          break
+                  adb("shell","input","swipe","650","2050","650","900","450")
+                  time.sleep(1)
+                  tree=snap("08-settings-scroll-"+str(i+1))
+              adb("shell","input","keyevent","4")
+              tree=snap("08-settings-after-filter")
+          (out/"filter-probe.txt").write_text("Zero-duration setting visible="+str(filter_changed)+"\n")
+          # Use only an existing, nonmusical Android UI click from this isolated emulator.
+          # No downloaded audio, no generated tracks, no user library.
+          sample=""
+          for directory in ["/system/media/audio/ui","/product/media/audio/ui","/system/product/media/audio/ui"]:
+              for name in ["KeypressStandard.ogg","KeypressSpacebar.ogg","Effect_Tick.ogg"]:
+                  path=directory+"/"+name
+                  if subprocess.run(["adb","shell","test","-f",path],stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode==0:
+                      sample=path
+                      break
+              if sample:break
+          with (out/"player-probe.txt").open("w") as report:
+              report.write("Nonmusical emulator fixture: "+(sample or "not available")+"\n")
+              if sample:
+                  dest="/sdcard/Music/MaterialMusic-QA-click.ogg"
+                  adb("shell","mkdir","-p","/sdcard/Music")
+                  adb("shell","cp",sample,dest)
+                  adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+dest)
+                  time.sleep(5)
+                  result=subprocess.run(["adb","shell","content","query","--uri","content://media/external/audio/media","--projection","title:_display_name:duration"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                  (out/"mediastore.txt").write_bytes(result.stdout)
+                  adb("shell","input","keyevent","4")
+                  tree=snap("08-return")
+                  if tap(tree,["Library"]):
+                      tree=snap("09-library-with-fixture")
+                  if tap(tree,["Scan library"]):
+                      time.sleep(10)
+                      tree=snap("10-rescan")
+                  labels=[]
+                  for n in tree.iter("node"):
+                      label=n.get("text","") or n.get("content-desc","")
+                      if "materialmusic-qa-click" in label.lower():
+                          labels.append(label)
+                  report.write("Fixture discovered in Library="+str(bool(labels))+"\n")
+                  if labels and tap(tree,labels):
+                      tree=snap("11-local-click-selected")
+                      sheet=[]
+                      for n in tree.iter("node"):
+                          label=n.get("content-desc","") or n.get("text","")
+                          if "player sheet collapsed" in label.lower():
+                              sheet.append(label)
+                      report.write("Collapsed player control discovered="+str(bool(sheet))+"\n")
+                      if sheet and tap(tree,sheet):
+                          tree=snap("12-player-expanded")
+                          report.write("Expanded player tap=True\n")
+          (out/"runtime.txt").write_bytes(adb("logcat","-d","-s","AndroidRuntime:E"))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: materialmusic-gpl-api36-screenshots
+          path: evidence/
+          retention-days: 14
