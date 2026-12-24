@@ -1,0 +1,4 @@
+# MaterialMusic (GPL-3.0 derivative)
+Based on PixelPlayer, source commit b4e30c124f1eea91b57aaea63e9792cf373c795d, by PixelPlayerHQ contributors.
+Changes dated 2026-12-24: isolated app identity, MaterialMusic labels and own icon, upstream update checks and APK installation disabled, external action namespace isolated. Original UI, animation, settings, local library and playback architecture preserved. Upstream contributors, LICENSE and THIRD_PARTY_NOTICES retained. No association with PixelPlayerHQ is claimed. Original repository: https://github.com/PixelPlayerHQ/PixelPlayer . MaterialMusic source: https://github.com/ichiyotsu/MaterialMusic .
+This independent development candidate does not replace Test.2. Current scope is local library/player/UI; QQ/NetEase integrations and all existing online features require separate lawful service adapters, functional tests, and user-owned account authorization. No credential or licensed media fixture included.

@@ -1,0 +1,155 @@
+package com.pixel.player.presentation.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import com.pixel.player.MainCoroutineExtension
+import com.pixel.player.data.model.Artist
+import com.pixel.player.data.model.ArtistRef
+import com.pixel.player.data.model.Genre
+import com.pixel.player.data.model.Song
+import com.pixel.player.data.repository.MusicRepository
+import com.pixel.player.di.DispatcherProvider
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.net.URLEncoder
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class GenreDetailViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
+    @JvmField
+    @RegisterExtension
+    val mainCoroutineExtension = MainCoroutineExtension(testDispatcher)
+
+    private val dispatchers = object : DispatcherProvider {
+        override val main: CoroutineDispatcher = testDispatcher
+        override val io: CoroutineDispatcher = testDispatcher
+        override val default: CoroutineDispatcher = testDispatcher
+    }
+
+    private val libraryGenres = listOf(
+        Genre(id = "alternative", name = "Alternative", songCount = 5),
+        Genre(id = "indie_rock", name = "Indie Rock", songCount = 2),
+        Genre(id = "unknown", name = "Unknown", songCount = 1)
+    )
+
+    private val musicRepository = mockk<MusicRepository>(relaxed = true) {
+        every { getGenres() } returns flowOf(libraryGenres)
+        every { getMusicByGenre(any()) } returns flowOf(emptyList())
+        every { getArtists(any()) } returns flowOf(emptyList())
+    }
+
+    private fun artistHeaderImages(viewModel: GenreDetailViewModel) = viewModel.uiState.value.flattenedItems
+        .filterIsInstance<GenreDetailListItem.ArtistHeader>()
+        .associate { it.artistName to it.artistImageUrl }
+
+    @Test
+    fun `artist headers show the image the user picked`() = runTest {
+        every { musicRepository.getArtists(any()) } returns flowOf(
+            listOf(Artist(1L, "Camellia", 1, imageUrl = "https://deezer/camellia", customImageUri = "/files/camellia.jpg"))
+        )
+        every { musicRepository.getMusicByGenre(any()) } returns
+            flowOf(listOf(Song.emptySong().copy(id = "1", artist = "Camellia")))
+
+        assertEquals(mapOf("Camellia" to "/files/camellia.jpg"), artistHeaderImages(createViewModel("indie_rock")))
+    }
+
+    @Test
+    fun `a credit with several artists shows the first of them that has an image, the primary one first`() = runTest {
+        every { musicRepository.getArtists(any()) } returns flowOf(
+            listOf(
+                Artist(1L, "siromaru", 1, imageUrl = "siromaru.jpg"),
+                Artist(2L, "BlackY", 1, imageUrl = "blacky.jpg"),
+                Artist(3L, "Unpictured", 1)
+            )
+        )
+        every { musicRepository.getMusicByGenre(any()) } returns flowOf(
+            listOf(
+                Song.emptySong().copy(
+                    id = "1",
+                    artist = "siromaru, BlackY",
+                    artists = listOf(ArtistRef(2L, "BlackY"), ArtistRef(1L, "siromaru", isPrimary = true))
+                ),
+                Song.emptySong().copy(
+                    id = "2",
+                    artist = "Unpictured, BlackY",
+                    artists = listOf(ArtistRef(3L, "Unpictured", isPrimary = true), ArtistRef(2L, "BlackY"))
+                ),
+                Song.emptySong().copy(id = "3", artist = "Nobody")
+            )
+        )
+
+        assertEquals(
+            mapOf("siromaru, BlackY" to "siromaru.jpg", "Unpictured, BlackY" to "blacky.jpg", "Nobody" to null),
+            artistHeaderImages(createViewModel("indie_rock"))
+        )
+    }
+
+    @Test
+    fun `a genre tile id opens that genre`() = runTest {
+        val viewModel = createViewModel("indie_rock")
+
+        assertEquals("Indie Rock", viewModel.uiState.value.genre?.name)
+        verify { musicRepository.getMusicByGenre("Indie Rock") }
+    }
+
+    @Test
+    fun `a song's whole multi-genre value opens its first genre`() = runTest {
+        val viewModel = createViewModel("Alternative; Indie Rock")
+
+        assertEquals("alternative", viewModel.uiState.value.genre?.id)
+        verify { musicRepository.getMusicByGenre("Alternative") }
+    }
+
+    @Test
+    fun `a genre name in other casing resolves to the library genre`() = runTest {
+        val viewModel = createViewModel("INDIE ROCK")
+
+        assertEquals("indie_rock", viewModel.uiState.value.genre?.id)
+    }
+
+    @Test
+    fun `a genre missing from the library falls back to its first name`() = runTest {
+        val viewModel = createViewModel("Shoegaze, Dream Pop")
+
+        assertEquals("Shoegaze", viewModel.uiState.value.genre?.name)
+        assertEquals("shoegaze", viewModel.uiState.value.genre?.id)
+        verify { musicRepository.getMusicByGenre("Shoegaze") }
+    }
+
+    @Test
+    fun `a placeholder genre value opens the Unknown bucket`() = runTest {
+        val viewModel = createViewModel("<unknown>")
+
+        assertEquals("unknown", viewModel.uiState.value.genre?.id)
+        verify { musicRepository.getMusicByGenre("Unknown") }
+    }
+
+    @Test
+    fun `a placeholder genre value lists untagged songs when the library has no Unknown bucket`() = runTest {
+        every { musicRepository.getGenres() } returns flowOf(libraryGenres.filterNot { it.id == "unknown" })
+
+        val viewModel = createViewModel("Unknown Genre")
+
+        assertEquals("unknown", viewModel.uiState.value.genre?.id)
+        assertEquals("Unknown", viewModel.uiState.value.genre?.name)
+        verify { musicRepository.getMusicByGenre("Unknown") }
+    }
+
+    private fun createViewModel(genreArgument: String) = GenreDetailViewModel(
+        musicRepository = musicRepository,
+        savedStateHandle = SavedStateHandle(
+            mapOf("genreId" to URLEncoder.encode(genreArgument, "UTF-8"))
+        ),
+        dispatchers = dispatchers
+    )
+}
