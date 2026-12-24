@@ -1,0 +1,121 @@
+name: PixelPlayer vs MaterialMusic API36 visual audit
+on:
+  push:
+    branches: [work/pixelplayer-avd-20261224]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
+      - name: Build existing MaterialMusic candidate
+        working-directory: android
+        run: bash gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - name: Fetch official x86-compatible PixelPlayer release and verify digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          curl -fL --retry 2 --max-time 180 -o /tmp/pixelplayer.apk https://github.com/PixelPlayerHQ/PixelPlayer/releases/download/0.5.0-beta/PixelPlayer-0.5.0-beta.apk
+          echo '9c8eab67ce44997b5a818729566e1da4679c14471335e6dac23b0073389c50d7  /tmp/pixelplayer.apk' | sha256sum -c -
+          unzip -l /tmp/pixelplayer.apk | grep 'lib/x86_64/' > evidence/pixelplayer-abi.txt
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging /tmp/pixelplayer.apk | tee evidence/pixelplayer-package.txt
+      - name: Configure stable Android 16 AVD
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+          sdkmanager "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pixelplayer-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager list device -c > evidence/device-profiles.txt
+          if grep -Fxq pixel_8_pro evidence/device-profiles.txt; then profile=pixel_8_pro; else profile=pixel_7; grep -Fxq "$profile" evidence/device-profiles.txt; fi
+          echo "$profile" > evidence/profile.txt
+          echo no | avdmanager create avd -f -n comparison -p "$ANDROID_AVD_HOME/comparison.avd" -k "system-images;android-36;google_apis;x86_64" -d "$profile"
+          df -h | tee evidence/host-storage.txt
+          nohup "$ANDROID_HOME/emulator/emulator" -avd comparison -no-window -no-audio -no-snapshot -wipe-data -partition-size 3072 -no-boot-anim -gpu swiftshader_indirect > evidence/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          for i in $(seq 1 120); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell cmd package list packages >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell cmd package list packages > evidence/packages-before.txt
+          adb shell getprop ro.build.version.sdk | tee evidence/api.txt
+          adb shell wm size > evidence/display-size.txt
+          adb shell wm density > evidence/display-density.txt
+          adb shell df -k /data > evidence/guest-storage.txt
+          adb shell input keyevent 82
+      - name: Install and inspect both apps in zero-account offline environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb install -r /tmp/pixelplayer.apk | tee evidence/pixel-install.txt
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk | tee evidence/material-install.txt
+          adb shell svc wifi disable
+          adb shell svc data disable
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          out=pathlib.Path("evidence")
+          def adb(*a,check=True):
+              return subprocess.run(["adb",*a],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=check).stdout
+          def capture(name):
+              data=adb("exec-out","screencap","-p")
+              assert data.startswith(b"\x89PNG"), name
+              (out/(name+".png")).write_bytes(data)
+              adb("shell","uiautomator","dump","/sdcard/audit.xml",check=False)
+              xml=adb("exec-out","cat","/sdcard/audit.xml",check=False)
+              if xml.startswith(b"<?xml"):
+                  (out/(name+".xml")).write_bytes(xml)
+                  return ET.fromstring(xml)
+              return None
+          def tap(root, labels):
+              if root is None:return False
+              for n in root.iter("node"):
+                  label=n.get("text","") or n.get("content-desc","")
+                  if label.strip().lower() in [x.lower() for x in labels]:
+                      p=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
+                      if len(p)==4:
+                          adb("shell","input","tap",str((p[0]+p[2])//2),str((p[1]+p[3])//2))
+                          time.sleep(3)
+                          return True
+              return False
+          pp=re.search(r"package: name='([^']+)'",(out/"pixelplayer-package.txt").read_text()).group(1)
+          apps=[("pixel",pp),("material","com.ichiyotsu.materialmusic.test.preview")]
+          for prefix,pkg in apps:
+              adb("shell","am","force-stop",pkg)
+              adb("shell","pm","grant",pkg,"android.permission.READ_MEDIA_AUDIO",check=False)
+              adb("logcat","-c")
+              adb("shell","monkey","-p",pkg,"-c","android.intent.category.LAUNCHER","1")
+              time.sleep(8)
+              current=capture(prefix+"-01-launch")
+              for i in range(5):
+                  if not tap(current,["Skip","Skip for now","Get started","Continue","Next","Done","跳过","继续"]):break
+                  current=capture(prefix+"-onboard-"+str(i+1))
+              current=capture(prefix+"-02-home")
+              for j,labels in enumerate([["Library","Media Library","媒体库"],["Home","主页"],["Explore","探索"],["Settings","My","我的"]],3):
+                  hit=tap(current,labels)
+                  current=capture(prefix+"-"+str(j)+"-"+labels[0].replace(" ","-"))
+                  (out/(prefix+"-actions.txt")).open("a").write(f"{labels[0]} tapped={hit}\n")
+              (out/(prefix+"-runtime.txt")).write_bytes(adb("logcat","-d","-s","AndroidRuntime:E",check=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixelplayer-materialmusic-api36-evidence
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: warn
