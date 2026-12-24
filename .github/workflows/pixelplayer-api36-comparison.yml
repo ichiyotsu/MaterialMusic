@@ -98,12 +98,16 @@ jobs:
           for prefix,pkg in apps:
               adb("shell","am","force-stop",pkg)
               adb("shell","pm","grant",pkg,"android.permission.READ_MEDIA_AUDIO",check=False)
+              if prefix=="pixel":
+                  adb("shell","pm","grant",pkg,"android.permission.POST_NOTIFICATIONS",check=False)
+                  adb("shell","appops","set",pkg,"MANAGE_EXTERNAL_STORAGE","allow",check=False)
+                  adb("shell","appops","set",pkg,"SCHEDULE_EXACT_ALARM","allow",check=False)
               adb("logcat","-c")
               adb("shell","monkey","-p",pkg,"-c","android.intent.category.LAUNCHER","1")
               time.sleep(8)
               current=capture(prefix+"-01-launch")
-              for i in range(5):
-                  if not tap(current,["Skip","Skip for now","Get started","Continue","Next","Done","跳过","继续"]):break
+              for i in range(15):
+                  if not tap(current,["Siguiente","Finalizar","Skip","Skip for now","Get started","Continue","Next","Done","跳过","继续"]):break
                   current=capture(prefix+"-onboard-"+str(i+1))
               current=capture(prefix+"-02-home")
               for j,labels in enumerate([["Library","Media Library","媒体库"],["Home","主页"],["Explore","探索"],["Settings","My","我的"]],3):
